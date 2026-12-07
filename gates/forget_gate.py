@@ -17,16 +17,16 @@ class ForgetGate:
         if delete: return Decision('FG',m.key,'Delete',None,reason='authorized deletion')
         y=x.memory if x is not None else None
         same=y is not None and y.identity==m.identity
-        dc=float(same and text(p.normalize(m.key,m.value))!=text(p.normalize(m.key,y.value)))
+        dc=float(y is not None and same and text(p.normalize(m.key,m.value))!=text(p.normalize(m.key,y.value)))
         blocked=not c.fresh(m,now) or m.scope in ended or p.revoked(m,ctx) or not p.can_read(m,ctx)
         if not c.enable_FG:
             # Latest-value baseline skips weighted features and soft forgetting.
-            if same and y.timestamp>=m.timestamp and c.fresh(y,now) and not p.revoked(y,ctx):
+            if y is not None and same and y.timestamp>=m.timestamp and c.fresh(y,now) and not p.revoked(y,ctx):
                 return Decision('FG',m.key,'Replace' if dc else 'Refresh',None,reason='latest wins')
             return Decision('FG',m.key,'Deactivate' if blocked else 'Retain',None,reason='baseline')
         # Rules-only ablation retains verified reconciliation and hard lifecycle.
         if c.rules_only:
-            q=bool(same and ((dc and x.evidence=='correction' and y.timestamp>=m.timestamp)
+            q=bool(x is not None and y is not None and same and ((dc and x.evidence=='correction' and y.timestamp>=m.timestamp)
                             or (x.evidence=='verified' and y.timestamp>m.timestamp)))
             if q: return Decision('FG',m.key,'Replace' if dc else 'Refresh',None,reason='verified reconciliation')
             if dc or m.identity in store._conflicts: return Decision('FG',m.key,'Deactivate',None,reason='unresolved conflict')
@@ -40,7 +40,7 @@ class ForgetGate:
         features={'D_C':dc,'D_T':dt,'D_S':ds,'1-U_F':1-uf}
         score=weighted(c.beta,features.values(),c.bias_F)
         # Q_F requires same scope + a candidate admitted by IG (engine guarantees routing).
-        q=bool(same and ((dc and x.evidence=='correction' and y.timestamp>=m.timestamp)
+        q=bool(x is not None and y is not None and same and ((dc and x.evidence=='correction' and y.timestamp>=m.timestamp)
                         or (x.evidence=='verified' and y.timestamp>m.timestamp)))
         if q:
             return Decision('FG',m.key,'Replace' if dc else 'Refresh',score,features,'verified reconciliation')
