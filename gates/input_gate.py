@@ -37,9 +37,24 @@ class InputGate:
             return Decision('IG',m.key,'Ignore',None,reason='V_I failed')
         if c.rules_only:
             return Decision('IG',m.key,'Reconcile' if exists else 'Insert',None,reason='hard validation only')
-        ri=sim(m.semantic_text,intent)
-        scoped=[z for z in records if z.scope==m.scope]
-        novelty=1-max((sim(m.semantic_text,z.semantic_text) for z in scoped),default=0.)
+        ri = sim(m.semantic_text, intent)
+
+        # Configurable novelty calculation for experimental comparison.
+        if getattr(c, "novelty_mode", "scope") == "key_scope":
+            scoped = [
+                z for z in records
+                if z.key == m.key and z.scope == m.scope
+            ]
+        else:
+            scoped = [
+                z for z in records
+                if z.scope == m.scope
+            ]
+
+        novelty = 1.0 - max(
+            (sim(m.semantic_text, z.semantic_text) for z in scoped),
+            default=0.0
+        )
         features={'R_I':ri,'R_P':rp,'N':novelty,'C':m.confidence}
         score=weighted(c.alpha,features.values(),c.bias_I)
         action='Reconcile' if exists else ('Insert' if c.rules_only or score>=c.theta_I else 'Ignore')
