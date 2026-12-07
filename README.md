@@ -183,7 +183,7 @@ trigate_mcp_impl/
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
-| 1 | Implement three gates, shared models, in-memory store, orchestrator and tests | In progress — reference package implemented; local integration verification |
+| 1 | Implement three gates, shared models, in-memory store, orchestrator and tests | In progress (Vedant) — reference package implemented; local integration verification |
 | 2 | Build travel, mock payment and calendar MCP servers; integrate a shared LLM and extraction pipeline | Planned |
 | 3 | Build TriGateBench pilot with 50 labeled multi-turn conversations | Planned |
 | 4 | Implement RAG, Mem0 and structured parameter tracking baselines; add further published comparators when feasible | Planned |
