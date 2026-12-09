@@ -338,7 +338,32 @@ Planned figures include admission precision/recall/F1, conflict resolution, toke
 - Model-dependent cache behavior and embedding overhead can offset any reduction in retrieval or tool rounds.
 
 Use only synthetic data and mock side effects for the experimental environment. Keep the repository private until publication and any applicable employer/IP requirements have been reviewed.
+$root = git rev-parse --show-toplevel
+$prefix = git rev-parse --show-prefix
 
+@"
+
+## Phase 1 - Final Experimental Results
+
+Phase 1 is complete: 130 configurations and 4,890 scored checkpoints.
+
+| Metric | TriGate-R | Mem0 |
+|---|---:|---:|
+| Strict task success | 81.35% | 67.48% |
+| Cross-tool success | 87.50% | 50.00% |
+| Correction accuracy | 98.56% | 44.60% |
+| Reader memory context | 133.09 B | 642.07 B |
+| Processing cycle | 10.89 s | 10.17 s |
+
+TriGate-R achieves 13.87 percentage points higher task success
+and 79.27% smaller reader memory context than the tested Mem0 baseline.
+
+[Complete Phase 1 results and analysis](${prefix}results/phase1/analysis_final/README.md)
+
+Results represent synthetic development evaluation.
+Real-time MCP integration and independent validation remain pending.
+
+"@ | Add-Content "$root\README.md" -Encoding utf8
 ---
 
 **Next milestone:** complete local Phase 1 tests, then implement the three mock FastMCP servers and shared LLM integration. The objective is a fair, reproducible comparison of memory mechanisms—not a predetermined performance improvement.
