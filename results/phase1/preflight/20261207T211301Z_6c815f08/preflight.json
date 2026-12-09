@@ -1,0 +1,83 @@
+{
+  "run_id": "20261207T211301Z_6c815f08",
+  "python": "3.12.7",
+  "kind": "preflight_not_benchmark",
+  "dataset": {
+    "repository_revision": "c935c65be9aa19c930b60657c0c4b2b7ea13a34a",
+    "subset": "Mem2ACTBench_small",
+    "files": {
+      "Mem2ACT_conversation.jsonl": {
+        "path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\Mem2ActBench\\Mem2ACTBench_small\\Mem2ACT_conversation.jsonl",
+        "records": 429,
+        "sha256": "1fc7c0162c00f9501a649cd3a065a89b30a0933fdaca4f14ec92d07b60b76531",
+        "first_record_structure": {
+          "session_id": "str",
+          "original_conversation_ids": [
+            "str"
+          ],
+          "turns": [
+            {
+              "role": "str",
+              "content": "str",
+              "source_id": "str"
+            }
+          ],
+          "turn_count": "int",
+          "has_tool_calls": "bool",
+          "token_count": "int"
+        }
+      },
+      "qa_dataset.jsonl": {
+        "path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\Mem2ActBench\\Mem2ACTBench_small\\qa_dataset.jsonl",
+        "records": 400,
+        "sha256": "255b7b2efdc0df394c2e2ff133f0b922382c9404b0277225a1593f4364ff7848",
+        "first_record_structure": {
+          "qa_id": "str",
+          "source_conversation_ids": [
+            "str"
+          ],
+          "evolution_chain": [
+            {
+              "attribute": "str",
+              "source_id": "str",
+              "fact": "str",
+              "source_text": "str"
+            }
+          ],
+          "query": "str",
+          "tool_call": {
+            "name": "str",
+            "arguments": {
+              "location": "str",
+              "days": "int"
+            },
+            "grounding_info": {
+              "location": "dict",
+              "days": "dict"
+            }
+          },
+          "target_tool_schema": {
+            "description": "str",
+            "name": "str",
+            "parameters": {
+              "properties": "dict",
+              "required": "list",
+              "type": "str"
+            },
+            "required": "NoneType"
+          },
+          "complexity_metadata": {
+            "level": "str",
+            "level_name": "str",
+            "reasoning": "str",
+            "source_count": "int",
+            "explicit_count": "int",
+            "inferred_count": "int",
+            "effective_param_count": "int",
+            "has_temporal_conflict": "bool"
+          }
+        }
+      }
+    }
+  }
+}

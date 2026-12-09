@@ -1,0 +1,22 @@
+run,arm,gate,action,reason,decision_count
+final_060,TriGate-R,IG,Insert,hard validation only,451
+final_060,TriGate-R,FG,Retain,hard rules only,11476
+final_060,TriGate-R,IG,Ignore,V_I failed,1050
+final_060,TriGate-W,IG,Insert,,388
+final_060,TriGate-W,FG,Retain,,10307
+final_060,TriGate-W,OG,Admit,,12737
+final_060,TriGate-W,IG,Ignore,,104
+final_060,TriGate-W,IG,Ignore,V_I failed,1050
+final_060,TriGate-W-Key,IG,Insert,,451
+final_060,TriGate-W-Key,FG,Retain,,11476
+final_060,TriGate-W-Key,OG,Admit,,14670
+final_060,TriGate-W-Key,IG,Ignore,V_I failed,1050
+final_060,TriGate-R,IG,Reconcile,hard validation only,1333
+final_060,TriGate-R,FG,Replace,verified reconciliation,199
+final_060,TriGate-W,IG,Reconcile,,1292
+final_060,TriGate-W,FG,Replace,verified reconciliation,194
+final_060,TriGate-W-Key,IG,Reconcile,,1333
+final_060,TriGate-W-Key,FG,Replace,verified reconciliation,199
+final_060,TriGate-W,FG,Deactivate,unresolved conflict,1873
+final_060,TriGate-R,FG,Deactivate,unresolved conflict,1969
+final_060,TriGate-W-Key,FG,Deactivate,unresolved conflict,1969

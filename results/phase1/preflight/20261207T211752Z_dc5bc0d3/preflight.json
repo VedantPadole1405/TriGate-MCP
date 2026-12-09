@@ -1,0 +1,239 @@
+{
+  "run_id": "20261207T211752Z_dc5bc0d3",
+  "python": "3.12.7",
+  "kind": "preflight_not_benchmark",
+  "dataset": {
+    "repository_revision": "c935c65be9aa19c930b60657c0c4b2b7ea13a34a",
+    "subset": "Mem2ACTBench_small",
+    "files": {
+      "Mem2ACT_conversation.jsonl": {
+        "path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\Mem2ActBench\\Mem2ACTBench_small\\Mem2ACT_conversation.jsonl",
+        "records": 429,
+        "sha256": "1fc7c0162c00f9501a649cd3a065a89b30a0933fdaca4f14ec92d07b60b76531",
+        "first_record_structure": {
+          "session_id": "str",
+          "original_conversation_ids": [
+            "str"
+          ],
+          "turns": [
+            {
+              "role": "str",
+              "content": "str",
+              "source_id": "str"
+            }
+          ],
+          "turn_count": "int",
+          "has_tool_calls": "bool",
+          "token_count": "int"
+        }
+      },
+      "qa_dataset.jsonl": {
+        "path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\Mem2ActBench\\Mem2ACTBench_small\\qa_dataset.jsonl",
+        "records": 400,
+        "sha256": "255b7b2efdc0df394c2e2ff133f0b922382c9404b0277225a1593f4364ff7848",
+        "first_record_structure": {
+          "qa_id": "str",
+          "source_conversation_ids": [
+            "str"
+          ],
+          "evolution_chain": [
+            {
+              "attribute": "str",
+              "source_id": "str",
+              "fact": "str",
+              "source_text": "str"
+            }
+          ],
+          "query": "str",
+          "tool_call": {
+            "name": "str",
+            "arguments": {
+              "location": "str",
+              "days": "int"
+            },
+            "grounding_info": {
+              "location": "dict",
+              "days": "dict"
+            }
+          },
+          "target_tool_schema": {
+            "description": "str",
+            "name": "str",
+            "parameters": {
+              "properties": "dict",
+              "required": "list",
+              "type": "str"
+            },
+            "required": "NoneType"
+          },
+          "complexity_metadata": {
+            "level": "str",
+            "level_name": "str",
+            "reasoning": "str",
+            "source_count": "int",
+            "explicit_count": "int",
+            "inferred_count": "int",
+            "effective_param_count": "int",
+            "has_temporal_conflict": "bool"
+          }
+        }
+      }
+    }
+  },
+  "mem0_smoke": {
+    "mem0ai_version": "2.2.1",
+    "config": {
+      "llm": {
+        "provider": "openai",
+        "config": {
+          "model": "gpt-4.1-mini"
+        }
+      },
+      "embedder": {
+        "provider": "openai",
+        "config": {
+          "model": "text-embedding-3-small"
+        }
+      },
+      "vector_store": {
+        "provider": "qdrant",
+        "config": {
+          "collection_name": "trigate_preflight",
+          "path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\trigate_mcp_impl\\results\\phase1\\preflight\\20261207T211752Z_dc5bc0d3\\qdrant"
+        }
+      },
+      "history_db_path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\trigate_mcp_impl\\results\\phase1\\preflight\\20261207T211752Z_dc5bc0d3\\history.db"
+    },
+    "synthetic_user_id": "preflight_08921ef134bd499f9bc4da28650aaace",
+    "writes": [
+      {
+        "input": "I am planning a trip to Paris.",
+        "latency_ms": 5619.313199975295,
+        "response": {
+          "results": [
+            {
+              "id": "af28c2d8-6299-4045-8c66-71a88690a55b",
+              "memory": "User is planning a trip to Paris as of December 7, 2026",
+              "event": "ADD"
+            }
+          ]
+        }
+      },
+      {
+        "input": "There are five travelers.",
+        "latency_ms": 2275.6099999824073,
+        "response": {
+          "results": [
+            {
+              "id": "c6d0d76a-f532-4e96-90d8-1c74410ae6b7",
+              "memory": "User's trip to Paris on December 7, 2026, includes five travelers",
+              "event": "ADD"
+            }
+          ]
+        }
+      },
+      {
+        "input": "Actually, make it three travelers.",
+        "latency_ms": 1980.207699991297,
+        "response": {
+          "results": [
+            {
+              "id": "6d4f12ff-5d73-4a37-ab7d-18ee1fd36fc5",
+              "memory": "User updated the number of travelers for their trip to Paris on December 7, 2026, reducing it from five to three travelers",
+              "event": "ADD"
+            }
+          ]
+        }
+      },
+      {
+        "input": "I prefer economy class.",
+        "latency_ms": 2239.269500016235,
+        "response": {
+          "results": [
+            {
+              "id": "269793c4-e499-4fe6-b06c-8ec1afaa5034",
+              "memory": "User prefers economy class for their trip to Paris on December 7, 2026",
+              "event": "ADD"
+            }
+          ]
+        }
+      },
+      {
+        "input": "I watched a movie yesterday.",
+        "latency_ms": 1778.6661999998614,
+        "response": {
+          "results": [
+            {
+              "id": "25cd4ee3-1326-4969-854d-6fde78ec87b9",
+              "memory": "User watched a movie on December 6, 2026",
+              "event": "ADD"
+            }
+          ]
+        }
+      }
+    ],
+    "retrieval": {
+      "query": "Find flights for my upcoming trip.",
+      "latency_ms": 287.04630001448095,
+      "response": {
+        "results": [
+          {
+            "id": "af28c2d8-6299-4045-8c66-71a88690a55b",
+            "memory": "User is planning a trip to Paris as of December 7, 2026",
+            "hash": "476bc0017cc866af3e755962f5be1ad8",
+            "metadata": null,
+            "score": 0.40195450805815003,
+            "created_at": "2026-12-07T21:18:01.095988+00:00",
+            "updated_at": "2026-12-07T21:18:01.095988+00:00",
+            "user_id": "preflight_08921ef134bd499f9bc4da28650aaace",
+            "attributed_to": "user"
+          },
+          {
+            "id": "269793c4-e499-4fe6-b06c-8ec1afaa5034",
+            "memory": "User prefers economy class for their trip to Paris on December 7, 2026",
+            "hash": "146cc23bddb7d8a943409eafd64ef8da",
+            "metadata": null,
+            "score": 0.37769738287170623,
+            "created_at": "2026-12-07T21:18:08.045981+00:00",
+            "updated_at": "2026-12-07T21:18:08.045981+00:00",
+            "user_id": "preflight_08921ef134bd499f9bc4da28650aaace",
+            "attributed_to": "user"
+          },
+          {
+            "id": "6d4f12ff-5d73-4a37-ab7d-18ee1fd36fc5",
+            "memory": "User updated the number of travelers for their trip to Paris on December 7, 2026, reducing it from five to three travelers",
+            "hash": "e745a718a58ed38907b632a32b50fad1",
+            "metadata": null,
+            "score": 0.31102090162589024,
+            "created_at": "2026-12-07T21:18:05.808495+00:00",
+            "updated_at": "2026-12-07T21:18:05.808495+00:00",
+            "user_id": "preflight_08921ef134bd499f9bc4da28650aaace",
+            "attributed_to": "user"
+          },
+          {
+            "id": "c6d0d76a-f532-4e96-90d8-1c74410ae6b7",
+            "memory": "User's trip to Paris on December 7, 2026, includes five travelers",
+            "hash": "eadb2dc188cfec4bf4abedd3858bdd55",
+            "metadata": null,
+            "score": 0.31014859195873634,
+            "created_at": "2026-12-07T21:18:03.823236+00:00",
+            "updated_at": "2026-12-07T21:18:03.823236+00:00",
+            "user_id": "preflight_08921ef134bd499f9bc4da28650aaace",
+            "attributed_to": "user"
+          },
+          {
+            "id": "25cd4ee3-1326-4969-854d-6fde78ec87b9",
+            "memory": "User watched a movie on December 6, 2026",
+            "hash": "fe1b8ee532f6a7540862c43190c876dd",
+            "metadata": null,
+            "score": 0.13894757126979945,
+            "created_at": "2026-12-07T21:18:09.823445+00:00",
+            "updated_at": "2026-12-07T21:18:09.823445+00:00",
+            "user_id": "preflight_08921ef134bd499f9bc4da28650aaace",
+            "attributed_to": "user"
+          }
+        ]
+      }
+    }
+  }
+}

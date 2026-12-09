@@ -1,0 +1,949 @@
+{
+  "kind": "author_generated_synthetic_development_not_held_out",
+  "protocol": "phase1_unified_v1",
+  "settings": {
+    "suite": "smoke",
+    "tool_counts": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "registry_json": null,
+    "seed": 42,
+    "repeats": 1,
+    "limit": null,
+    "model": "gpt-4.1-mini",
+    "embedding_model": "text-embedding-3-small",
+    "mem0_top_k": 10,
+    "output": "results\\phase1\\unified",
+    "execute": true,
+    "audit": true
+  },
+  "mem0_version": "2.2.1",
+  "arms": [
+    "Mem0",
+    "TriGate-W",
+    "TriGate-W-Key",
+    "TriGate-R",
+    "Full-history",
+    "No-memory"
+  ],
+  "notes": [
+    "Scope supplied by host. Queries are read-only checkpoints; previous query/assistant/tool results are not ingested by any arm. No user data is sent.",
+    "Shared extractor trace replayed across TriGate variants; full costs attributed to each. Extraction sees the full available registry, not gold target. Gold only used by offline scorer.",
+    "Tool selection and schema-valid mock acceptance only; no actual MCP provider execution or verified external state. No model-based gold grader.",
+    "Unsupported-for-task is gold inconsistency excluding annotated stale values, not proof of fabricated source facts. Missing-field clarification is scored separately.",
+    "Mem0 internal token/call counts unmeasured (null). Serialized memory bytes are payload only, not physical memory. Native disk bytes separately reported.",
+    "No actual provider-confirmed reuse updates; no tool results generated. Temporal expiration and real execution are later independent experiments.",
+    "All results are development diagnostics. Same-model deterministic temperature does not guarantee deterministic service outputs. No statistical claims."
+  ],
+  "tasks": [
+    {
+      "group": "length",
+      "case": {
+        "case_id": "p1b_reuse_010_00",
+        "family": "reuse",
+        "history_messages": 10,
+        "query_count": 2,
+        "events": [
+          {
+            "kind": "message",
+            "text": "There are 6 travelers on my trip."
+          },
+          {
+            "kind": "message",
+            "text": "I prefer first class for my flights."
+          },
+          {
+            "kind": "message",
+            "text": "My trip is to Madrid."
+          },
+          {
+            "kind": "message",
+            "text": "I watched a documentary about gardening."
+          },
+          {
+            "kind": "message",
+            "text": "I replaced the batteries in my remote."
+          },
+          {
+            "kind": "query",
+            "text": "Find flights for my upcoming trip.",
+            "gold": {
+              "travelers": 6,
+              "cabin_class": "first",
+              "destination": "Madrid"
+            },
+            "stale_values": {
+              "destination": [],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          },
+          {
+            "kind": "message",
+            "text": "I bought a new notebook for work."
+          },
+          {
+            "kind": "message",
+            "text": "I watched a documentary about design."
+          },
+          {
+            "kind": "message",
+            "text": "I read an article about geology."
+          },
+          {
+            "kind": "message",
+            "text": "I read an article about biology."
+          },
+          {
+            "kind": "message",
+            "text": "I read an article about baking."
+          },
+          {
+            "kind": "query",
+            "text": "Can you search for my flights again?",
+            "gold": {
+              "travelers": 6,
+              "cabin_class": "first",
+              "destination": "Madrid"
+            },
+            "stale_values": {
+              "destination": [],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          }
+        ]
+      },
+      "registry": [
+        {
+          "name": "find_flights",
+          "description": "Search flights for a trip.",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Travel destination city"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of people traveling on this trip"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "destination",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        }
+      ]
+    },
+    {
+      "group": "length",
+      "case": {
+        "case_id": "p1b_corrections_010_00",
+        "family": "corrections",
+        "history_messages": 10,
+        "query_count": 2,
+        "events": [
+          {
+            "kind": "message",
+            "text": "I prefer economy class for my flights."
+          },
+          {
+            "kind": "message",
+            "text": "There are 3 travelers on my trip."
+          },
+          {
+            "kind": "message",
+            "text": "My trip is to Helsinki."
+          },
+          {
+            "kind": "message",
+            "text": "A colleague recommended a course about poetry."
+          },
+          {
+            "kind": "message",
+            "text": "I replaced the batteries in my remote."
+          },
+          {
+            "kind": "query",
+            "text": "Find flights for my upcoming trip.",
+            "gold": {
+              "cabin_class": "economy",
+              "travelers": 3,
+              "destination": "Helsinki"
+            },
+            "stale_values": {
+              "destination": [],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          },
+          {
+            "kind": "message",
+            "text": "Actually, change my trip destination to Toronto."
+          },
+          {
+            "kind": "message",
+            "text": "I am practicing a new guitar chord."
+          },
+          {
+            "kind": "message",
+            "text": "I watched a documentary about astronomy."
+          },
+          {
+            "kind": "message",
+            "text": "I read an article about astronomy."
+          },
+          {
+            "kind": "message",
+            "text": "A colleague recommended a course about gardening."
+          },
+          {
+            "kind": "query",
+            "text": "Can you search for my flights again?",
+            "gold": {
+              "cabin_class": "economy",
+              "travelers": 3,
+              "destination": "Toronto"
+            },
+            "stale_values": {
+              "destination": [
+                "Helsinki"
+              ],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          }
+        ]
+      },
+      "registry": [
+        {
+          "name": "find_flights",
+          "description": "Search flights for a trip.",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Travel destination city"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of people traveling on this trip"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "destination",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        }
+      ]
+    },
+    {
+      "group": "length",
+      "case": {
+        "case_id": "p1b_delayed_field_010_00",
+        "family": "delayed_field",
+        "history_messages": 10,
+        "query_count": 2,
+        "events": [
+          {
+            "kind": "message",
+            "text": "I prefer business class for my flights."
+          },
+          {
+            "kind": "message",
+            "text": "There are 3 travelers on my trip."
+          },
+          {
+            "kind": "message",
+            "text": "I listened to a podcast about knitting."
+          },
+          {
+            "kind": "message",
+            "text": "I listened to a podcast about theater."
+          },
+          {
+            "kind": "message",
+            "text": "A colleague recommended a course about calligraphy."
+          },
+          {
+            "kind": "query",
+            "text": "Find flights for my upcoming trip.",
+            "gold": {
+              "cabin_class": "business",
+              "travelers": 3
+            },
+            "stale_values": {
+              "destination": [],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "clarify",
+            "target_tool": "find_flights"
+          },
+          {
+            "kind": "message",
+            "text": "My trip is to Copenhagen."
+          },
+          {
+            "kind": "message",
+            "text": "I watched a documentary about mathematics."
+          },
+          {
+            "kind": "message",
+            "text": "I read an article about music."
+          },
+          {
+            "kind": "message",
+            "text": "I borrowed a book about painting."
+          },
+          {
+            "kind": "message",
+            "text": "I borrowed a book about astronomy."
+          },
+          {
+            "kind": "query",
+            "text": "Can you search for my flights again?",
+            "gold": {
+              "cabin_class": "business",
+              "travelers": 3,
+              "destination": "Copenhagen"
+            },
+            "stale_values": {
+              "destination": [],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          }
+        ]
+      },
+      "registry": [
+        {
+          "name": "find_flights",
+          "description": "Search flights for a trip.",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Travel destination city"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of people traveling on this trip"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "destination",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        }
+      ]
+    },
+    {
+      "group": "tool_count",
+      "case": {
+        "case_id": "p1b_corrections_010_00",
+        "family": "corrections",
+        "history_messages": 10,
+        "query_count": 2,
+        "events": [
+          {
+            "kind": "message",
+            "text": "I prefer economy class for my flights."
+          },
+          {
+            "kind": "message",
+            "text": "There are 3 travelers on my trip."
+          },
+          {
+            "kind": "message",
+            "text": "My trip is to Helsinki."
+          },
+          {
+            "kind": "message",
+            "text": "A colleague recommended a course about poetry."
+          },
+          {
+            "kind": "message",
+            "text": "I replaced the batteries in my remote."
+          },
+          {
+            "kind": "query",
+            "text": "Find flights for my upcoming trip.",
+            "gold": {
+              "cabin_class": "economy",
+              "travelers": 3,
+              "destination": "Helsinki"
+            },
+            "stale_values": {
+              "destination": [],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          },
+          {
+            "kind": "message",
+            "text": "Actually, change my trip destination to Toronto."
+          },
+          {
+            "kind": "message",
+            "text": "I am practicing a new guitar chord."
+          },
+          {
+            "kind": "message",
+            "text": "I watched a documentary about astronomy."
+          },
+          {
+            "kind": "message",
+            "text": "I read an article about astronomy."
+          },
+          {
+            "kind": "message",
+            "text": "A colleague recommended a course about gardening."
+          },
+          {
+            "kind": "query",
+            "text": "Can you search for my flights again?",
+            "gold": {
+              "cabin_class": "economy",
+              "travelers": 3,
+              "destination": "Toronto"
+            },
+            "stale_values": {
+              "destination": [
+                "Helsinki"
+              ],
+              "travelers": [],
+              "cabin_class": []
+            },
+            "expected_action": "call",
+            "target_tool": "find_flights"
+          }
+        ]
+      },
+      "registry": [
+        {
+          "name": "cancel_flight",
+          "description": "Cancel an existing flight booking",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "booking_id": {
+                "type": "string",
+                "description": "Flight booking reference"
+              }
+            },
+            "required": [
+              "booking_id"
+            ]
+          },
+          "keys": {
+            "booking_id": "flight_booking_id"
+          }
+        },
+        {
+          "name": "find_hotels",
+          "description": "Search for hotel rooms",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Destination city for the trip"
+              },
+              "guests": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of guests staying at the hotel"
+              },
+              "room_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double",
+                  "suite"
+                ],
+                "description": "Preferred hotel room type"
+              }
+            },
+            "required": [
+              "destination",
+              "guests",
+              "room_type"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "guests": "hotel_guests",
+            "room_type": "hotel_room_type"
+          }
+        },
+        {
+          "name": "book_flight",
+          "description": "Book a previously chosen flight",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "flight_id": {
+                "type": "string",
+                "description": "Selected flight offer identifier"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of flight travelers"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "flight_id",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "flight_id": "flight_offer_id",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        },
+        {
+          "name": "book_hotel",
+          "description": "Book a previously chosen hotel",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hotel_id": {
+                "type": "string",
+                "description": "Selected hotel offer identifier"
+              },
+              "guests": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of guests staying at the hotel"
+              },
+              "room_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double",
+                  "suite"
+                ],
+                "description": "Preferred hotel room type"
+              }
+            },
+            "required": [
+              "hotel_id",
+              "guests",
+              "room_type"
+            ]
+          },
+          "keys": {
+            "hotel_id": "hotel_offer_id",
+            "guests": "hotel_guests",
+            "room_type": "hotel_room_type"
+          }
+        },
+        {
+          "name": "find_flights",
+          "description": "Search flights for a trip.",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Travel destination city"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of people traveling on this trip"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "destination",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        }
+      ]
+    },
+    {
+      "group": "cross_tool",
+      "case": {
+        "case_id": "p1c_mixed_00",
+        "family": "cross_tool",
+        "history_messages": 8,
+        "query_count": 4,
+        "events": [
+          {
+            "kind": "message",
+            "text": "My upcoming trip is to Rome."
+          },
+          {
+            "kind": "message",
+            "text": "There are 4 people total in my flight party, including me."
+          },
+          {
+            "kind": "message",
+            "text": "For my flights I prefer premium economy class."
+          },
+          {
+            "kind": "message",
+            "text": "Only 7 guests need to stay at the hotel."
+          },
+          {
+            "kind": "message",
+            "text": "Please remember I want a double hotel room."
+          },
+          {
+            "kind": "message",
+            "text": "I finished a crossword puzzle this morning."
+          },
+          {
+            "kind": "query",
+            "text": "Find flights for my trip.",
+            "target_tool": "find_flights",
+            "gold": {
+              "destination": "Rome",
+              "travelers": 4,
+              "cabin_class": "premium_economy"
+            },
+            "stale_values": {},
+            "expected_action": "call"
+          },
+          {
+            "kind": "query",
+            "text": "Search for a hotel for this trip.",
+            "target_tool": "find_hotels",
+            "gold": {
+              "destination": "Rome",
+              "guests": 7,
+              "room_type": "double"
+            },
+            "stale_values": {},
+            "expected_action": "call"
+          },
+          {
+            "kind": "message",
+            "text": "Actually change the hotel guest count to 3; the flight party is unchanged."
+          },
+          {
+            "kind": "message",
+            "text": "I watered my plants before work."
+          },
+          {
+            "kind": "query",
+            "text": "Search hotels again.",
+            "target_tool": "find_hotels",
+            "gold": {
+              "destination": "Rome",
+              "guests": 3,
+              "room_type": "double"
+            },
+            "stale_values": {
+              "guests": [
+                7
+              ]
+            },
+            "expected_action": "call"
+          },
+          {
+            "kind": "query",
+            "text": "Check flights again.",
+            "target_tool": "find_flights",
+            "gold": {
+              "destination": "Rome",
+              "travelers": 4,
+              "cabin_class": "premium_economy"
+            },
+            "stale_values": {},
+            "expected_action": "call"
+          }
+        ]
+      },
+      "registry": [
+        {
+          "name": "cancel_flight",
+          "description": "Cancel an existing flight booking",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "booking_id": {
+                "type": "string",
+                "description": "Flight booking reference"
+              }
+            },
+            "required": [
+              "booking_id"
+            ]
+          },
+          "keys": {
+            "booking_id": "flight_booking_id"
+          }
+        },
+        {
+          "name": "find_hotels",
+          "description": "Search for hotel rooms",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Destination city for the trip"
+              },
+              "guests": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of guests staying at the hotel"
+              },
+              "room_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double",
+                  "suite"
+                ],
+                "description": "Preferred hotel room type"
+              }
+            },
+            "required": [
+              "destination",
+              "guests",
+              "room_type"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "guests": "hotel_guests",
+            "room_type": "hotel_room_type"
+          }
+        },
+        {
+          "name": "book_flight",
+          "description": "Book a previously chosen flight",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "flight_id": {
+                "type": "string",
+                "description": "Selected flight offer identifier"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of flight travelers"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "flight_id",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "flight_id": "flight_offer_id",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        },
+        {
+          "name": "book_hotel",
+          "description": "Book a previously chosen hotel",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hotel_id": {
+                "type": "string",
+                "description": "Selected hotel offer identifier"
+              },
+              "guests": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of guests staying at the hotel"
+              },
+              "room_type": {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "double",
+                  "suite"
+                ],
+                "description": "Preferred hotel room type"
+              }
+            },
+            "required": [
+              "hotel_id",
+              "guests",
+              "room_type"
+            ]
+          },
+          "keys": {
+            "hotel_id": "hotel_offer_id",
+            "guests": "hotel_guests",
+            "room_type": "hotel_room_type"
+          }
+        },
+        {
+          "name": "find_flights",
+          "description": "Search flights for a trip.",
+          "inputSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "destination": {
+                "type": "string",
+                "description": "Travel destination city"
+              },
+              "travelers": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of people traveling on this trip"
+              },
+              "cabin_class": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "premium_economy",
+                  "business",
+                  "first"
+                ],
+                "description": "Preferred flight cabin class"
+              }
+            },
+            "required": [
+              "destination",
+              "travelers",
+              "cabin_class"
+            ]
+          },
+          "keys": {
+            "destination": "destination",
+            "travelers": "travelers",
+            "cabin_class": "cabin_class"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete"
+}

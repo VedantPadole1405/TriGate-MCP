@@ -1,0 +1,50 @@
+% Requires \usepackage{booktabs}. Development results; not held-out evidence.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Strict task success for separate V2 development experiments. Repeated smoke runs are not independent samples.}
+\label{tab:phase1_v2_success}
+\begin{tabular}{lrrrrrr}
+\toprule
+Run & TriGate-W-Key & TriGate-R & TriGate-W & Mem0 & Full-history & No-memory \\
+\midrule
+final\_060 & 81.0\% & 81.3\% & 57.1\% & 67.5\% & 92.4\% & 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{V2 final\_060: development results. Strict success includes exact calls and strict clarifications; parameter metrics use expected-call checkpoints. Context bytes refer to the final reader.}
+\label{tab:phase1_final_060}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Strict success (n/N) & Param. recall & Param. F1 & Context (B) & Reader tokens & Cycle (s) \\
+\midrule
+TriGate-W-Key & 660/815 & 81.5\% & 0.815 & 133.1 & 743.9 & 11.25 \\
+TriGate-R & 663/815 & 81.8\% & 0.818 & 133.1 & 743.9 & 10.89 \\
+TriGate-W & 465/815 & 68.2\% & 0.701 & 123.3 & 739.6 & 11.18 \\
+Mem0 & 550/815 & 72.2\% & 0.723 & 642.1 & 853.5 & 10.17 \\
+Full-history & 753/815 & 93.9\% & 0.940 & 1373.5 & 1001.3 & 1.29 \\
+No-memory & 0/815 & 0.0\% & 0.000 & 2.0 & 700.1 & 1.10 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{W-Key reader-context reduction on jointly successful matched checkpoints. Subsets differ across comparisons.}
+\label{tab:phase1_joint_success}
+\begin{tabular}{lrrrrr}
+\toprule
+Run & Baseline & Joint n & W-Key (B) & Baseline (B) & Reduction \\
+\midrule
+final\_060 & Mem0 & 515 & 138.38 & 544.78 & 74.60\% \\
+final\_060 & Full-history & 622 & 143.18 & 1206.59 & 88.13\% \\
+final\_060 & TriGate-R & 654 & 148.72 & 148.72 & 0.00\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -8,6 +8,7 @@ from core.models import DAY, Memory
 
 @dataclass(frozen=True)
 class GateConfig:
+    novelty_mode: str = "scope"
     alpha: tuple[float,...] = (1.2,2.,.8,.8)
     bias_I: float = -2.5
     theta_I: float = .70
@@ -36,6 +37,8 @@ class GateConfig:
     rendering: str = 'late_context'  # no_enrichment | rewritten | late_context
 
     def __post_init__(self):
+        if self.novelty_mode not in {"scope", "key_scope"}:
+            raise ValueError("Invalid novelty mode")
         if tuple(map(len,(self.alpha,self.beta,self.gamma))) != (4,4,6):
             raise ValueError('Expected 4/4/6 gate weights')
         if any(v<0 or not isfinite(v) for v in self.beta):

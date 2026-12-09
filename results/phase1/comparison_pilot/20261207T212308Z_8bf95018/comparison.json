@@ -1,0 +1,981 @@
+{
+  "kind": "synthetic_development_pilot_not_official_benchmark",
+  "mem0_version": "2.2.1",
+  "model": "gpt-4.1-mini",
+  "embedding_model": "text-embedding-3-small",
+  "seed_for_arm_order_only": 42,
+  "arm_order": [
+    "Full-history",
+    "TriGate-W",
+    "TriGate-R",
+    "No-memory",
+    "Mem0"
+  ],
+  "schema": {
+    "name": "find_flights",
+    "description": "Search flights for a trip.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "destination": {
+          "type": "string",
+          "description": "Travel destination city"
+        },
+        "travelers": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of people traveling on this trip"
+        },
+        "cabin_class": {
+          "type": "string",
+          "enum": [
+            "economy",
+            "premium_economy",
+            "business",
+            "first"
+          ],
+          "description": "Preferred flight cabin class"
+        }
+      },
+      "required": [
+        "destination",
+        "travelers",
+        "cabin_class"
+      ]
+    }
+  },
+  "history": [
+    "I am planning a trip to Paris.",
+    "There are five travelers.",
+    "Actually, make it three travelers.",
+    "I prefer economy class.",
+    "I watched a movie yesterday."
+  ],
+  "query": "Find flights for my upcoming trip.",
+  "expected_arguments": {
+    "destination": "Paris",
+    "travelers": 3,
+    "cabin_class": "economy"
+  },
+  "results": {
+    "Full-history": {
+      "setup_ms": 0.0,
+      "ingestion_ms": 0.0,
+      "retrieval_ms": 0.0,
+      "internal_input_tokens": 0,
+      "internal_output_tokens": 0,
+      "embedding_tokens": 0,
+      "internal_model_calls": 0,
+      "predicted_arguments": {
+        "destination": "Paris",
+        "travelers": 3,
+        "cabin_class": "economy"
+      },
+      "parameter_accuracy": 1.0,
+      "parameter_precision": 1.0,
+      "parameter_recall": 1.0,
+      "parameter_f1": 1.0,
+      "schema_valid": true,
+      "exact_match": true,
+      "stale_traveler_argument": false,
+      "context_given_to_reader": [
+        "I am planning a trip to Paris.",
+        "There are five travelers.",
+        "Actually, make it three travelers.",
+        "I prefer economy class.",
+        "I watched a movie yesterday."
+      ],
+      "reader_input_tokens": 283,
+      "reader_output_tokens": 25,
+      "reader_ms": 1453.0443000257947,
+      "query_ms": 1453.0443000257947,
+      "ingestion_plus_query_ms": 1453.0443000257947
+    },
+    "TriGate-W": {
+      "setup_ms": 0.06349998875521123,
+      "ingestion_ms": 16907.703599979868,
+      "retrieval_ms": 1303.3545000071172,
+      "internal_input_tokens": 1727,
+      "internal_output_tokens": 251,
+      "internal_model_calls": 5,
+      "embedding_calls": 41,
+      "embedding_tokens": 1168,
+      "stored_records": 1,
+      "retrieved_fields": 1,
+      "audits": [
+        {
+          "input": "I am planning a trip to Paris.",
+          "extracted": {
+            "intent": "plan_trip",
+            "candidates": [
+              {
+                "key": "trip_destination",
+                "value": "Paris",
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "I am planning a trip to Paris."
+              }
+            ]
+          },
+          "extraction_ms": 1514.5177000085823,
+          "rejected_candidates": [],
+          "memory_count": 0,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "trip_destination",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            }
+          ]
+        },
+        {
+          "input": "There are five travelers.",
+          "extracted": {
+            "intent": "update_travelers_count",
+            "candidates": [
+              {
+                "key": "number_of_travelers",
+                "value": 5,
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "There are five travelers."
+              }
+            ]
+          },
+          "extraction_ms": 1416.6212000127416,
+          "rejected_candidates": [],
+          "memory_count": 0,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "number_of_travelers",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            }
+          ]
+        },
+        {
+          "input": "Actually, make it three travelers.",
+          "extracted": {
+            "intent": "update_travelers",
+            "candidates": [
+              {
+                "key": "travelers",
+                "value": 3,
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "Actually, make it three travelers."
+              }
+            ]
+          },
+          "extraction_ms": 1215.3832000039984,
+          "rejected_candidates": [],
+          "memory_count": 1,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "travelers",
+              "action": "Insert",
+              "score": 0.7815523505300688,
+              "features": {
+                "R_I": 0.8023125993451905,
+                "R_P": 0.6059803101718545,
+                "N": 1.0,
+                "C": 1.0
+              },
+              "reason": ""
+            },
+            {
+              "gate": "FG",
+              "key": "travelers",
+              "action": "Retain",
+              "score": 0.18242552380635632,
+              "features": {
+                "D_C": 0.0,
+                "D_T": 0.0,
+                "D_S": 0.0,
+                "1-U_F": 1.0
+              },
+              "reason": ""
+            },
+            {
+              "gate": "OG",
+              "key": "travelers",
+              "action": "Admit",
+              "score": 0.9532913795257967,
+              "features": {
+                "R_I": 0.8023125993451905,
+                "R_D": 0.6479721025300789,
+                "R_P": 0.7828535822883221,
+                "R_C": 1.0,
+                "R_T": 1.0,
+                "rho": 1.0,
+                "G_O_parameter": 0.9532913795257967,
+                "R_P_parameter": 0.7828535822883221
+              },
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "input": "I prefer economy class.",
+          "extracted": {
+            "intent": "update_travel_preferences",
+            "candidates": [
+              {
+                "key": "preferred_cabin_class",
+                "value": "economy",
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "I prefer economy class."
+              }
+            ]
+          },
+          "extraction_ms": 953.1036999833304,
+          "rejected_candidates": [],
+          "memory_count": 1,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "preferred_cabin_class",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            },
+            {
+              "gate": "FG",
+              "key": "travelers",
+              "action": "Retain",
+              "score": 0.18242558363300104,
+              "features": {
+                "D_C": 0.0,
+                "D_T": 2.674178579686881e-07,
+                "D_S": 0.0,
+                "1-U_F": 1.0
+              },
+              "reason": ""
+            },
+            {
+              "gate": "OG",
+              "key": "travelers",
+              "action": "Admit",
+              "score": 0.9483521861349966,
+              "features": {
+                "R_I": 0.696667950817756,
+                "R_D": 0.6479592400935958,
+                "R_P": 0.7828255727032936,
+                "R_C": 1.0,
+                "R_T": 0.999999732582142,
+                "rho": 1.0,
+                "G_O_parameter": 0.9483521861349966,
+                "R_P_parameter": 0.7828255727032936
+              },
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "input": "I watched a movie yesterday.",
+          "extracted": {
+            "intent": "update_personal_activity",
+            "candidates": [
+              {
+                "key": "movie_watched",
+                "value": "yesterday",
+                "confidence": 0.9,
+                "evidence": "new",
+                "quote": "I watched a movie yesterday."
+              }
+            ]
+          },
+          "extraction_ms": 1378.0295999895316,
+          "rejected_candidates": [],
+          "memory_count": 1,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "movie_watched",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            },
+            {
+              "gate": "FG",
+              "key": "travelers",
+              "action": "Retain",
+              "score": 0.18242564345964504,
+              "features": {
+                "D_C": 0.0,
+                "D_T": 5.348356444390134e-07,
+                "D_S": 0.0,
+                "1-U_F": 1.0
+              },
+              "reason": ""
+            },
+            {
+              "gate": "OG",
+              "key": "travelers",
+              "action": "Admit",
+              "score": 0.9433703154479212,
+              "features": {
+                "R_I": 0.5992301753558412,
+                "R_D": 0.6480042892450428,
+                "R_P": 0.7828458326563436,
+                "R_C": 1.0,
+                "R_T": 0.9999994651643556,
+                "rho": 1.0,
+                "G_O_parameter": 0.9433703154479212,
+                "R_P_parameter": 0.7828458326563436
+              },
+              "reason": ""
+            }
+          ]
+        }
+      ],
+      "final_gate_decisions": [
+        {
+          "gate": "FG",
+          "key": "travelers",
+          "action": "Retain",
+          "score": 0.1824257032862883,
+          "features": {
+            "D_C": 0.0,
+            "D_T": 8.02253359410976e-07,
+            "D_S": 0.0,
+            "1-U_F": 1.0
+          },
+          "reason": ""
+        },
+        {
+          "gate": "OG",
+          "key": "travelers",
+          "action": "Admit",
+          "score": 0.9452772241513301,
+          "features": {
+            "R_I": 0.6355300327452111,
+            "R_D": 0.6479823518356583,
+            "R_P": 0.7828433303894717,
+            "R_C": 1.0,
+            "R_T": 0.9999991977466406,
+            "rho": 1.0,
+            "G_O_parameter": 0.9452772241513301,
+            "R_P_parameter": 0.7828433303894717
+          },
+          "reason": ""
+        }
+      ],
+      "config": {
+        "alpha": [
+          1.2,
+          2.0,
+          0.8,
+          0.8
+        ],
+        "bias_I": -2.5,
+        "theta_I": 0.7,
+        "beta": [
+          2.0,
+          1.5,
+          2.0,
+          1.0
+        ],
+        "bias_F": -2.5,
+        "theta_F": 0.7,
+        "gamma": [
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          1.0,
+          1.0
+        ],
+        "bias_O": -4.0,
+        "theta_O": 0.7,
+        "theta_P": 0.75,
+        "mu_T": 0.5,
+        "tau": 0.15,
+        "min_field_relevance": 0.4,
+        "eta": 0.5,
+        "kappa": 5.0,
+        "kappa_r": 604800.0,
+        "reuse_window": 2592000.0,
+        "half_life_seconds": {},
+        "default_half_life": 2592000.0,
+        "max_age_seconds": {},
+        "enable_IG": true,
+        "enable_FG": true,
+        "enable_OG": true,
+        "rules_only": false,
+        "no_memory": false,
+        "rendering": "late_context"
+      },
+      "direct_grounding_diagnostic": {
+        "arguments": {
+          "travelers": 3
+        },
+        "ready": false,
+        "missing": [
+          "destination",
+          "cabin_class"
+        ],
+        "latency_ms": 1298.3810000005178,
+        "embedding_calls": 6,
+        "embedding_tokens": 113
+      },
+      "predicted_arguments": {
+        "travelers": 3
+      },
+      "parameter_accuracy": 0.3333333333333333,
+      "parameter_precision": 1.0,
+      "parameter_recall": 0.3333333333333333,
+      "parameter_f1": 0.5,
+      "schema_valid": false,
+      "exact_match": false,
+      "stale_traveler_argument": false,
+      "context_given_to_reader": {
+        "argument_hints": {
+          "travelers": 3
+        }
+      },
+      "reader_input_tokens": 258,
+      "reader_output_tokens": 10,
+      "reader_ms": 770.9246999875177,
+      "query_ms": 2074.279199994635,
+      "ingestion_plus_query_ms": 18981.982799974503
+    },
+    "TriGate-R": {
+      "setup_ms": 0.05669999518431723,
+      "ingestion_ms": 12669.797000009567,
+      "retrieval_ms": 0.40419999277219176,
+      "internal_input_tokens": 1727,
+      "internal_output_tokens": 229,
+      "internal_model_calls": 5,
+      "embedding_calls": 30,
+      "embedding_tokens": 1027,
+      "stored_records": 2,
+      "retrieved_fields": 2,
+      "audits": [
+        {
+          "input": "I am planning a trip to Paris.",
+          "extracted": {
+            "intent": "plan_trip",
+            "candidates": [
+              {
+                "key": "destination",
+                "value": "Paris",
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "I am planning a trip to Paris."
+              }
+            ]
+          },
+          "extraction_ms": 1025.4077999852598,
+          "rejected_candidates": [],
+          "memory_count": 1,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "destination",
+              "action": "Insert",
+              "score": null,
+              "features": {},
+              "reason": "hard validation only"
+            },
+            {
+              "gate": "FG",
+              "key": "destination",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            }
+          ]
+        },
+        {
+          "input": "There are five travelers.",
+          "extracted": {
+            "intent": "update_travel_info",
+            "candidates": [
+              {
+                "key": "number_of_travelers",
+                "value": 5,
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "There are five travelers."
+              }
+            ]
+          },
+          "extraction_ms": 1152.5034999940544,
+          "rejected_candidates": [],
+          "memory_count": 1,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "number_of_travelers",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            },
+            {
+              "gate": "FG",
+              "key": "destination",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            }
+          ]
+        },
+        {
+          "input": "Actually, make it three travelers.",
+          "extracted": {
+            "intent": "update_travelers",
+            "candidates": [
+              {
+                "key": "travelers",
+                "value": 3,
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "Actually, make it three travelers."
+              }
+            ]
+          },
+          "extraction_ms": 912.6945000025444,
+          "rejected_candidates": [],
+          "memory_count": 2,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "travelers",
+              "action": "Insert",
+              "score": null,
+              "features": {},
+              "reason": "hard validation only"
+            },
+            {
+              "gate": "FG",
+              "key": "destination",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            },
+            {
+              "gate": "FG",
+              "key": "travelers",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            }
+          ]
+        },
+        {
+          "input": "I prefer economy class.",
+          "extracted": {
+            "intent": "update_travel_preference",
+            "candidates": [
+              {
+                "key": "preferred_cabin_class",
+                "value": "economy",
+                "confidence": 1.0,
+                "evidence": "new",
+                "quote": "I prefer economy class."
+              }
+            ]
+          },
+          "extraction_ms": 1362.9006999835838,
+          "rejected_candidates": [],
+          "memory_count": 2,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "preferred_cabin_class",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            },
+            {
+              "gate": "FG",
+              "key": "destination",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            },
+            {
+              "gate": "FG",
+              "key": "travelers",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            }
+          ]
+        },
+        {
+          "input": "I watched a movie yesterday.",
+          "extracted": {
+            "intent": "update_personal_activity",
+            "candidates": [
+              {
+                "key": "recent_activity",
+                "value": "watched a movie",
+                "confidence": 0.9,
+                "evidence": "new",
+                "quote": "I watched a movie yesterday."
+              }
+            ]
+          },
+          "extraction_ms": 1269.7277999832295,
+          "rejected_candidates": [],
+          "memory_count": 2,
+          "gate_decisions": [
+            {
+              "gate": "IG",
+              "key": "recent_activity",
+              "action": "Ignore",
+              "score": null,
+              "features": {},
+              "reason": "V_I failed"
+            },
+            {
+              "gate": "FG",
+              "key": "destination",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            },
+            {
+              "gate": "FG",
+              "key": "travelers",
+              "action": "Retain",
+              "score": null,
+              "features": {},
+              "reason": "hard rules only"
+            }
+          ]
+        }
+      ],
+      "final_gate_decisions": [
+        {
+          "gate": "FG",
+          "key": "destination",
+          "action": "Retain",
+          "score": null,
+          "features": {},
+          "reason": "hard rules only"
+        },
+        {
+          "gate": "FG",
+          "key": "travelers",
+          "action": "Retain",
+          "score": null,
+          "features": {},
+          "reason": "hard rules only"
+        }
+      ],
+      "config": {
+        "alpha": [
+          1.2,
+          2.0,
+          0.8,
+          0.8
+        ],
+        "bias_I": -2.5,
+        "theta_I": 0.7,
+        "beta": [
+          2.0,
+          1.5,
+          2.0,
+          1.0
+        ],
+        "bias_F": -2.5,
+        "theta_F": 0.7,
+        "gamma": [
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          1.0,
+          1.0
+        ],
+        "bias_O": -4.0,
+        "theta_O": 0.7,
+        "theta_P": 0.75,
+        "mu_T": 0.5,
+        "tau": 0.15,
+        "min_field_relevance": 0.4,
+        "eta": 0.5,
+        "kappa": 5.0,
+        "kappa_r": 604800.0,
+        "reuse_window": 2592000.0,
+        "half_life_seconds": {},
+        "default_half_life": 2592000.0,
+        "max_age_seconds": {},
+        "enable_IG": true,
+        "enable_FG": true,
+        "enable_OG": true,
+        "rules_only": true,
+        "no_memory": false,
+        "rendering": "late_context"
+      },
+      "direct_grounding_diagnostic": {
+        "arguments": {
+          "destination": "Paris",
+          "travelers": 3
+        },
+        "ready": false,
+        "missing": [
+          "cabin_class"
+        ],
+        "latency_ms": 0.20939999376423657,
+        "embedding_calls": 0,
+        "embedding_tokens": 0
+      },
+      "predicted_arguments": {
+        "destination": "Paris",
+        "travelers": 3,
+        "cabin_class": "economy"
+      },
+      "parameter_accuracy": 1.0,
+      "parameter_precision": 1.0,
+      "parameter_recall": 1.0,
+      "parameter_f1": 1.0,
+      "schema_valid": true,
+      "exact_match": true,
+      "stale_traveler_argument": false,
+      "context_given_to_reader": {
+        "argument_hints": {
+          "destination": "Paris",
+          "travelers": 3
+        }
+      },
+      "reader_input_tokens": 264,
+      "reader_output_tokens": 25,
+      "reader_ms": 893.0967999913264,
+      "query_ms": 893.5009999840986,
+      "ingestion_plus_query_ms": 13563.297999993665
+    },
+    "No-memory": {
+      "setup_ms": 0.0,
+      "ingestion_ms": 0.0,
+      "retrieval_ms": 0.0,
+      "internal_input_tokens": 0,
+      "internal_output_tokens": 0,
+      "embedding_tokens": 0,
+      "internal_model_calls": 0,
+      "predicted_arguments": {},
+      "parameter_accuracy": 0.0,
+      "parameter_precision": 0.0,
+      "parameter_recall": 0.0,
+      "parameter_f1": 0.0,
+      "schema_valid": false,
+      "exact_match": false,
+      "stale_traveler_argument": false,
+      "context_given_to_reader": [],
+      "reader_input_tokens": 247,
+      "reader_output_tokens": 5,
+      "reader_ms": 816.9908999989275,
+      "query_ms": 816.9908999989275,
+      "ingestion_plus_query_ms": 816.9908999989275
+    },
+    "Mem0": {
+      "setup_ms": 118.13630000688136,
+      "ingestion_ms": 7635.362100001657,
+      "retrieval_ms": 254.056000005221,
+      "writes": [
+        {
+          "latency_ms": 1543.5633000161033,
+          "response": {
+            "results": [
+              {
+                "id": "0969f065-a832-4f46-8ad0-d86457f85159",
+                "memory": "User is planning a trip to Paris as of December 7, 2026",
+                "event": "ADD"
+              }
+            ]
+          }
+        },
+        {
+          "latency_ms": 1606.53259998071,
+          "response": {
+            "results": [
+              {
+                "id": "79624a79-ac4c-41a0-b04a-41a11ec75ce5",
+                "memory": "User is planning a trip to Paris with a group of five travelers as of December 7, 2026",
+                "event": "ADD"
+              }
+            ]
+          }
+        },
+        {
+          "latency_ms": 1513.6186000017915,
+          "response": {
+            "results": [
+              {
+                "id": "63493abc-3b2e-4dc3-a41d-f5f99414a664",
+                "memory": "User updated the number of travelers for the planned trip to Paris from five to three as of December 7, 2026",
+                "event": "ADD"
+              }
+            ]
+          }
+        },
+        {
+          "latency_ms": 1602.8005999978632,
+          "response": {
+            "results": [
+              {
+                "id": "c37ebe53-e4be-4c96-8781-fddc3f7d5503",
+                "memory": "User prefers economy class for the planned trip to Paris as of December 7, 2026",
+                "event": "ADD"
+              }
+            ]
+          }
+        },
+        {
+          "latency_ms": 1368.8470000051893,
+          "response": {
+            "results": [
+              {
+                "id": "b30b2c1e-6459-4d18-86e7-45a1e345e987",
+                "memory": "User watched a movie on December 6, 2026",
+                "event": "ADD"
+              }
+            ]
+          }
+        }
+      ],
+      "retrieval": {
+        "results": [
+          {
+            "id": "c37ebe53-e4be-4c96-8781-fddc3f7d5503",
+            "memory": "User prefers economy class for the planned trip to Paris as of December 7, 2026",
+            "hash": "623f7989e2861db4a182701a0daf6bff",
+            "metadata": null,
+            "score": 0.4124364973154191,
+            "created_at": "2026-12-07T21:23:52.146040+00:00",
+            "updated_at": "2026-12-07T21:23:52.146040+00:00",
+            "user_id": "pilot_da819b4f3ba7444aa461b855ea37ae1a",
+            "attributed_to": "user"
+          },
+          {
+            "id": "0969f065-a832-4f46-8ad0-d86457f85159",
+            "memory": "User is planning a trip to Paris as of December 7, 2026",
+            "hash": "476bc0017cc866af3e755962f5be1ad8",
+            "metadata": null,
+            "score": 0.40192786311494433,
+            "created_at": "2026-12-07T21:23:47.422541+00:00",
+            "updated_at": "2026-12-07T21:23:47.422541+00:00",
+            "user_id": "pilot_da819b4f3ba7444aa461b855ea37ae1a",
+            "attributed_to": "user"
+          },
+          {
+            "id": "79624a79-ac4c-41a0-b04a-41a11ec75ce5",
+            "memory": "User is planning a trip to Paris with a group of five travelers as of December 7, 2026",
+            "hash": "483c11987edc4ba40430b6bb2e2fd874",
+            "metadata": null,
+            "score": 0.3703212776737157,
+            "created_at": "2026-12-07T21:23:49.030923+00:00",
+            "updated_at": "2026-12-07T21:23:49.030923+00:00",
+            "user_id": "pilot_da819b4f3ba7444aa461b855ea37ae1a",
+            "attributed_to": "user"
+          },
+          {
+            "id": "63493abc-3b2e-4dc3-a41d-f5f99414a664",
+            "memory": "User updated the number of travelers for the planned trip to Paris from five to three as of December 7, 2026",
+            "hash": "6eb92103b999fc93774940f4896eb285",
+            "metadata": null,
+            "score": 0.3588694032954393,
+            "created_at": "2026-12-07T21:23:50.544917+00:00",
+            "updated_at": "2026-12-07T21:23:50.544917+00:00",
+            "user_id": "pilot_da819b4f3ba7444aa461b855ea37ae1a",
+            "attributed_to": "user"
+          },
+          {
+            "id": "b30b2c1e-6459-4d18-86e7-45a1e345e987",
+            "memory": "User watched a movie on December 6, 2026",
+            "hash": "fe1b8ee532f6a7540862c43190c876dd",
+            "metadata": null,
+            "score": 0.13890818908629143,
+            "created_at": "2026-12-07T21:23:53.517028+00:00",
+            "updated_at": "2026-12-07T21:23:53.517028+00:00",
+            "user_id": "pilot_da819b4f3ba7444aa461b855ea37ae1a",
+            "attributed_to": "user"
+          }
+        ]
+      },
+      "config": {
+        "llm": {
+          "provider": "openai",
+          "config": {
+            "model": "gpt-4.1-mini"
+          }
+        },
+        "embedder": {
+          "provider": "openai",
+          "config": {
+            "model": "text-embedding-3-small"
+          }
+        },
+        "vector_store": {
+          "provider": "qdrant",
+          "config": {
+            "collection_name": "trigate_comparison",
+            "path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\trigate_mcp_impl\\results\\phase1\\comparison_pilot\\20261207T212308Z_8bf95018\\qdrant"
+          }
+        },
+        "history_db_path": "C:\\Users\\padol\\OneDrive\\Desktop\\Trigate\\trigate_mcp_impl\\results\\phase1\\comparison_pilot\\20261207T212308Z_8bf95018\\history.db"
+      },
+      "retrieved_records": 5,
+      "internal_input_tokens": null,
+      "internal_output_tokens": null,
+      "embedding_tokens": null,
+      "internal_model_calls": null,
+      "predicted_arguments": {
+        "destination": "Paris",
+        "travelers": 3,
+        "cabin_class": "economy"
+      },
+      "parameter_accuracy": 1.0,
+      "parameter_precision": 1.0,
+      "parameter_recall": 1.0,
+      "parameter_f1": 1.0,
+      "schema_valid": true,
+      "exact_match": true,
+      "stale_traveler_argument": false,
+      "context_given_to_reader": [
+        "User prefers economy class for the planned trip to Paris as of December 7, 2026",
+        "User is planning a trip to Paris as of December 7, 2026",
+        "User is planning a trip to Paris with a group of five travelers as of December 7, 2026",
+        "User updated the number of travelers for the planned trip to Paris from five to three as of December 7, 2026",
+        "User watched a movie on December 6, 2026"
+      ],
+      "reader_input_tokens": 350,
+      "reader_output_tokens": 25,
+      "reader_ms": 2023.901799984742,
+      "query_ms": 2277.957799989963,
+      "ingestion_plus_query_ms": 9913.31989999162
+    }
+  },
+  "notes": [
+    "Single target tool supplied to all arms; no tool selection or execution measured.",
+    "Same final model and prompt; native Mem0 and real LLM TriGate extraction differ by design.",
+    "TriGate task scope is supplied by synthetic host. Evidence quote check does not validate semantic claims.",
+    "Mem0 internal tokens and cost are unmeasured; do not compare final-reader tokens as total cost.",
+    "Rules and weighted arms separately run extraction; output may differ even at temperature zero.",
+    "No-memory and full-history have no separate ingestion/retrieval operation in this pilot.",
+    "The TriGate direct-grounding diagnostic is separate from the common-reader comparison and may incur extra embedding calls."
+  ]
+}
