@@ -100,6 +100,7 @@ class TriGateEngine:
                 start=perf_counter()
                 views,late=self._render(intent,tools,ctx,now,sim,decisions)
                 times['OG']+=perf_counter()-start
+                if hasattr(s,'_sync'): s._sync()
                 return TurnResult(s.revision,intent,ctx,views,late,decisions,
                                   {k:v*1000 for k,v in times.items()},len(self._visible(ctx)))
             except Exception:
@@ -161,3 +162,4 @@ class TriGateEngine:
                 if m and m.active and ctx.matches(m.scope) and self.policy.can_read(m,ctx):
                     s._reuse[identity]=[t for t in s._reuse[identity] if t>=now-self.config.reuse_window]+[now]
                     s._last_reuse[identity]=now
+            if hasattr(s,'_sync'): s._sync()

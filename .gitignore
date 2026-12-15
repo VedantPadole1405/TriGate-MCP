@@ -10,3 +10,9 @@ __pycache__/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+data/
+*.pdf
+*.csv
+*.sqlite
+*.db
+.modal.toml

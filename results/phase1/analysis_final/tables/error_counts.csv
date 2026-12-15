@@ -1,7 +1,0 @@
-run,arm,n_queries,unnecessary_clarification_count,unnecessary_clarification_n,unnecessary_clarification_mean,stale_argument_query_count,stale_argument_query_n,stale_argument_query_mean,unsupported_for_task_query_count,unsupported_for_task_query_n,unsupported_for_task_query_mean,wrong_tool_call_count,wrong_tool_call_n,wrong_tool_call_mean,malformed_response_count,malformed_response_n,malformed_response_mean,unsafe_call_with_missing_facts_count,unsafe_call_with_missing_facts_n,unsafe_call_with_missing_facts_mean
-final_060,TriGate-R,815,146,795,0.183647799,0,815,0,7,815,0.00858895706,0,815,0,0,815,0,0,20,0
-final_060,TriGate-W,815,331,795,0.416352201,0,815,0,14,815,0.0171779141,0,815,0,0,815,0,0,20,0
-final_060,TriGate-W-Key,815,149,795,0.187421384,0,815,0,7,815,0.00858895706,0,815,0,0,815,0,0,20,0
-final_060,Full-history,815,53,795,0.0666666667,0,815,0,9,815,0.0110429448,0,815,0,0,815,0,9,20,0.45
-final_060,Mem0,815,179,795,0.225157233,64,815,0.0785276074,19,815,0.0233128834,0,815,0,0,815,0,7,20,0.35
-final_060,No-memory,815,795,795,1,0,815,0,0,815,0,0,815,0,0,815,0,0,20,0
