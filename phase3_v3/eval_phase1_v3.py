@@ -40,6 +40,7 @@ from phase3_v3.slm_extractor import TriGateSlmExtractor
 async def resolve_v3_modal_clients_async(
     *,
     modal_app: str = "trigate-phase3-v3-gpu",
+    reader_model: str = "Qwen/Qwen2.5-7B-Instruct",
     reader_url: str | None = None,
 ) -> tuple[Any, OpenAI]:
     import modal
@@ -47,11 +48,12 @@ async def resolve_v3_modal_clients_async(
     slm_cls = modal.Cls.from_name(modal_app, "SlmEncoderService")
     slm_svc = slm_cls()
     if not reader_url:
-        rd_fn = modal.Function.from_name(modal_app, "qwen_reader_7b")
+        fn_name = "qwen_reader_32b" if "32b" in reader_model.lower() else "qwen_reader_7b"
+        rd_fn = modal.Function.from_name(modal_app, fn_name)
         reader_url = await rd_fn.get_web_url.aio()
     if not reader_url:
         raise RuntimeError(f"Modal web endpoint not found for '{modal_app}'. Deploy phase3_v3/modal_services_v3.py first.")
-    rd_client = OpenAI(base_url=reader_url.rstrip("/") + "/v1", api_key="modal-vllm", timeout=180.0)
+    rd_client = OpenAI(base_url=reader_url.rstrip("/") + "/v1", api_key="modal-vllm", timeout=300.0)
     return slm_svc, rd_client
 
 

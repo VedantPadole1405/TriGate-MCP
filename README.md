@@ -16,7 +16,7 @@ Conventional LLM agent memory systems (`Mem0`, `A-Mem`, `LangMem`, `MemTree`) ou
    - **Input Gate (`IG`):** Hard schema, scope, freshness, and provenance admission (`rules_only` or weighted `TriGate-W`).
    - **Forget Gate (`FG`):** Verified supersession (`Replace`/`Refresh`), mandatory conflict deactivation (`Deactivate`), and lifecycle/soft-forgetting invariants.
    - **Output Gate (`OG`):** Read-only, conflict-guarded hierarchical grounding (`P0` unscoped → `P1` exact `(domain, entity, param)` → `P2` same-domain → `P3` shared cross-domain).
-2. **Zero-LLM Encoder-Only Write Path (`phase3_v3/` — `<4 GB VRAM` on 1× T4 GPU, `98 ms` P50/turn):**
+2. **Zero-LLM Encoder-Only Write Path (`phase3_v3/` — `<4 GB VRAM` on 1× T4 GPU, `98 ms` batched / `198 ms` live uncached P50/turn):**
    - **Deterministic Clause Splitter** with anaphoric negation attachment (e.g., `"; that is their trip, not mine"`).
    - **Single Fused T4 GPU RPC (`analyze_clauses_fused`):**
      - `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (~184M) — 5 atomic NLI hypotheses rejecting third-party, media/article, hypothetical, unchanged, and casual chitchat clauses while detecting explicit updates.
@@ -24,8 +24,8 @@ Conventional LLM agent memory systems (`Mem0`, `A-Mem`, `LangMem`, `MemTree`) ou
      - `BAAI/bge-m3` — dense embeddings for Stage-0 soft-partitioned domain tool routing (12 domains: 75% in-domain + 25% global hybrid `BGE-M3 + BM25` fallback) and schema-compatible field binding.
    - **Deterministic Regex & Enum Extractors:** Captures opaque alphanumeric IDs (`W456`, `US345678`, `tiktok12345`), Ethereum/hex hashes (`0x...`), ticker lists (`TSLA,AAPL,AMZN`), URLs, emails, quoted literals, enums, and numbers that NER misses.
    - **2-Level Topic/Object-Grounded Key Scoping (`domain_tag::entity_tag::param_key`):** Reserves `self` for user-profile attributes, anchors task facts to concrete entities or tool topics, filters generic open-key spam, and projects scoped keys through minimal 1-field JSON Schema wrappers into unmodified `IG/FG`.
-   - **`float16` Stored Vectors (`2 B/dim`):** Halves embedding RAM (`112 KiB/task`, `127.4 MiB` across all 2,029 sessions / 25,701 turns) with negligible cosine drift.
-   - **Query-Time Reader Only:** `Qwen/Qwen2.5-7B-Instruct` (or `Qwen2.5-32B-Instruct`) executes **only at query time**, grounded via live **FastMCP** servers (`phase3/fastmcp_server.py`) and optional **PostgreSQL** KV persistence (`memory/postgres_store.py`).
+   - **`float16` Stored Vectors (`2 B/dim`):** Halves embedding RAM (`31.95 MiB` for 429 sessions / `127.4 MiB` across all 2,029 sessions / `112 KiB/task`) with negligible cosine drift.
+   - **Query-Time Reader Only:** `Qwen/Qwen2.5-7B-Instruct` (L4) or `Qwen/Qwen2.5-32B-Instruct` (A100-80GB) executes **only at query time**, grounded via live **FastMCP** servers (`phase3/fastmcp_server.py`) and optional **PostgreSQL** KV persistence (`memory/postgres_store.py`).
 
 ```text
 User Msg ─▶ Deterministic Clause Splitter (attaches anaphoric negations)
@@ -43,9 +43,11 @@ User Msg ─▶ Deterministic Clause Splitter (attaches anaphoric negations)
 
 ## 2. Benchmark Results
 
-### 2A. Mem2ActBench — Comparison vs. Published Frameworks (`Qwen2.5-7B-Instruct`, `N = 1` Gold Tool, `full_stream`)
+### 2A. Mem2ActBench — Comparison vs. Published Table 3 (`N = 1` Gold Tool, `full_stream`)
 
-*(Published Table 3 from `Mem2ActBench` evaluates 400 tasks over 2,029 sessions at `N = 1`; `TriGate-SLM v3.1` is evaluated on the **entire 558 tasks / 2,029 sessions / 25,701 user turns**, and `v3.0`/`rag_bge` on `Mem2ACTBench_small` 400 tasks / 429 sessions.)*
+*(Per Mem2ActBench Section 4.1, published Table 3 evaluates all 7 baselines across **Qwen2.5-7B, 32B, and 72B** on **400 tasks / 429 sessions** — an exact match to our `Mem2ACTBench_small` split. We additionally stress-test `TriGate-SLM v3.1` on the **4.7× larger full 558-task / 2,029-session / 25,701-turn** corpus. Published baselines use their backbone LLM for both write-time memory management and query reasoning; `TriGate-SLM` uses **0 write LLM calls** at every Reader scale.)*
+
+#### `Qwen2.5-7B-Instruct` Reader (Table 3 7B Column)
 
 | Framework / Arm | Write LLM Calls / Turn | Total LLM Tok / Query | **Tool Acc (TA ↑)** | **Arg F1 (↑)** | **Arg EM (↑)** | **Schema Valid (↑)** | **Conflict F1 (↑)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -60,11 +62,28 @@ User Msg ─▶ Deterministic Clause Splitter (attaches anaphoric negations)
 | **`TriGate-SLM v3.0`** *(`_small`, 429 sess)* | **0** *(T4 encoders)* | **1,602 / q** | **98.50%** *(Best!)* | 14.20% | 7.00% | **95.25%** *(Best!)* | **26.17%** *(Beats RAG!)* |
 | **`TriGate-SLM v3.1`** *(`full`, 558t / 2,029 sess, `fp16`)* | **0** *(1 fused T4 RPC)* | **1,049 / q** *(~80–200× less!)* | **97.67%** *(Beats ALL 7B/32B/72B!)* | 11.77% | 4.48% | **93.01%** | 15.32% *(96.9% TA)* |
 
+#### `Qwen2.5-32B-Instruct` Reader (Table 3 32B Column — `Mem2ACTBench_small`, 400 Tasks / 429 Sessions)
+
+| Framework / Arm | Write LLM Calls / Turn | Total LLM Tok / Query | **Tool Acc (TA ↑)** | **Arg F1 (↑)** | **Arg EM (↑)** | **Schema Valid (↑)** | **Conflict F1 (↑)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| *LTMemory / RAG (paper)* | 0 *(no governance)* | ~500–600 | 90.20% | **33.87%** | — | — | — |
+| *A-Mem (paper)* | 2–3× 32B | ~150k–250k *(est.)* | 92.25% | 33.72% | — | — | — |
+| *MemTree (paper)* | 1–2× 32B | ~80k–160k *(est.)* | 94.50% | 31.89% | — | — | — |
+| *Mem0 (paper)* | 2× 32B | ~140k–180k *(est.)* | 97.00% | 24.52% | — | — | — |
+| **`TriGate-SLM v3.1 (32B Reader)`** *(`fp16`, `31.95 MiB`)* | **0** *(1 fused T4 RPC)* | **1,075 / q** *(~80–200× less!)* | 91.00% *(100% Conflict TA)* | **20.91%** *(+6.71 pp vs 7B; beats 3 baselines!)* | **11.75%** | 88.25% | **35.01%** *(+9.2 pp vs RAG; 26.1% EM)* |
+| *LangMem (paper)* | 1–2× 32B | ~100k–160k *(est.)* | **97.25%** | 18.72% | — | — | — |
+| *Generative Agents (paper)* | 1–2× 32B | ~100k–160k *(est.)* | 96.24% | 17.81% | — | — | — |
+| *SCM (paper)* | 1× 32B | ~80k *(est.)* | 95.75% | 17.35% | — | — | — |
+
+- **Backbone Scaling Payoff (7B → 32B Reader Only, Zero Write-Path Re-Run):**
+  - On `full_stream N=1`: Arg F1 jumps **`14.20% → 20.91%` (+6.71 pp)**, surpassing published 32B `LangMem` (`18.72%`), `Generative Agents` (`17.81%`), and `SCM` (`17.35%`) while spending **0 write LLM tokens** (`1,075` tok/q total, `31.95 MiB` `fp16` store, `94.2 ms` P50 write/turn). Conflict F1 jumps to **`35.01%`** (`100.0%` Conflict TSA, `26.09%` Conflict EM, `32.88%` L4 F1).
+  - On `full_stream N=235` (open registry): `TriGate-SLM v3.1` (32B) reaches **`74.75%` Recall@16**, **`61.75%` TSA (+8.75 pp vs. `rag_bge`)**, **`13.93%` Arg F1 (+3.70 pp vs. 7B)**, **`30.17%` Conflict F1 (+10.29 pp over `rag_bge` `19.88%`!)**, and **`26.00%` L4 F1 (+5.71 pp over RAG)**.
+  - On `matched_sessions N=1`: `TriGate-SLM v3.1` (32B) jumps to **`42.24%` Arg F1**, **`29.50%` Arg EM**, **`54.19%` Conflict F1** (**`100.0%` Conflict TSA**, **`43.48%` Conflict EM**), and **`48.99%` L1 / `48.42%` L4 F1** at `1,113` tok/q (`112.0 KiB/task`).
 - **Open-Registry Scaling (`N = 235` & `N = 309` tools — 60× beyond paper Table 5's `N = 5` ceiling):**
-  - `Mem2ACTBench_small` (`N = 235`, `full_stream`): `TriGate-SLM v3.0` reaches **`75.00%` Recall@16**, **`62.00%` TSA** (**+9.0 pp over `rag_bge` `53.0%`**), and **`92.50%` Schema Valid** (**+15.0 pp over `rag_bge` `77.5%`**).
-  - Full `Mem2ACTBench` (`N = 309`, 2,029 sessions, `full_stream`): `TriGate-SLM v3.1` holds **`71.51%` Recall@16**, **`57.71%` TSA**, **`90.86%` Schema Valid**, **`98.4 ms` P50 write/turn**, and **`127.4 MiB`** total `fp16` storage.
-- **Matched-Session Retrieval (`matched_sessions N = 1`):**
-  - `TriGate-SLM v3.1` (all 558 tasks): **`96.95%` TSA**, **`35.23%` Arg F1**, **`22.22%` EM**, **`91.40%` Schema Valid**, **`41.73%` Conflict F1**, **`1,106` total LLM tokens/query**, **`112.2 KiB/task`** (`fp16`), **`104.0 ms` P50 write/turn**.
+  - `Mem2ACTBench_small` (`N = 235`, `full_stream`, 7B): `TriGate-SLM v3.0` reaches **`75.00%` Recall@16**, **`62.00%` TSA** (**+9.0 pp over `rag_bge` `53.0%`**), and **`92.50%` Schema Valid** (**+15.0 pp over `rag_bge` `77.5%`**).
+  - Full `Mem2ACTBench` (`N = 309`, 2,029 sessions, `full_stream`, 7B): `TriGate-SLM v3.1` holds **`71.51%` Recall@16**, **`57.71%` TSA**, **`90.86%` Schema Valid**, **`98.4 ms` P50 write/turn**, and **`127.4 MiB`** total `fp16` storage.
+- **Matched-Session Retrieval (`matched_sessions N = 1`, 7B, all 558 tasks):**
+  - `TriGate-SLM v3.1`: **`96.95%` TSA**, **`35.23%` Arg F1**, **`22.22%` EM**, **`91.40%` Schema Valid**, **`41.73%` Conflict F1**, **`1,106` total LLM tokens/query**, **`112.2 KiB/task`** (`fp16`), **`104.0 ms` P50 write/turn**.
 
 ### 2B. Phase 1 Exact Regression (`70 Configs / 398 Checkpoints`: `distractors`, `corrections`, `cross_tool`)
 
@@ -78,6 +97,20 @@ User Msg ─▶ Deterministic Clause Splitter (attaches anaphoric negations)
 
 - **`distractors`:** **100.0%** at every history length (`10`, `25`, `50`, and `100` messages; `597` distractors blocked by `DeBERTa-v3-NLI`, `0` stale arguments).
 - **`cross_tool`:** **100.0%** at 5 tools and **100.0%** at 20 tools (vs. Phase 1's `62.5%`).
+
+### 2C. Clean Single-Stream (`concurrency=1`) Warm Latency Microbenchmark (`TriGate-SLM v3.1`)
+
+*(Co-located Modal CPU↔GPU, `Qwen/Qwen2.5-7B-Instruct` on L4 + fused `SlmEncoderService` on 1× T4, 3 discarded warmup calls, **zero** vLLM batch-queueing or cache reuse, indexing `10,188` active `fp16` records + `4,178` active snippets; artifact: [latency_microbench_20261215T071212Z_a48133ee.json](results/phase3_v3/latency_microbench_20261215T071212Z_a48133ee.json).)*
+
+| Operation (Live Uncached, `concurrency=1`) | Samples | **Mean** | **P50** | **P95** | Share / Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Write / Turn (End-to-End)** | 100 | **242.1 ms** | **198.4 ms** | **472.2 ms** | **0 LLM tokens** (1× T4 `<4 GB VRAM`) |
+| ↳ Fused Encoder RPC (`DeBERTa` + `GLiNER` + `BGE-M3`) | 100 | 162.7 ms | 129.5 ms | 285.2 ms | Single GPU round-trip |
+| ↳ `InputGate` + `ForgetGate` (CPU) | 100 | **8.5 ms** | **3.5 ms** | **23.5 ms** | Deterministic O(1) key-identity gating |
+| **Query `full_stream N=1` — Retrieval + OG** | 50 | **258.3 ms** | **218.6 ms** | **409.7 ms** | Only **4.8%** of E2E query time |
+| **Query `full_stream N=1` — E2E** *(Ret + Reader + MCP)* | 50 | **4,634.9 ms** | **4,529.7 ms** | **6,172.8 ms** | Reader `4,373.5 ms` · FastMCP `3.2 ms` |
+| **Query `full_stream N=235` — Retrieval + OG** | 50 | **259.1 ms** | **222.5 ms** | **440.6 ms** | **+0.8 ms mean / +3.9 ms P50** scaling 1 → 235 tools! |
+| **Query `full_stream N=235` — E2E** *(Ret + Reader + MCP)* | 50 | **5,496.1 ms** | **5,211.0 ms** | **7,870.2 ms** | Reader `5,234.0 ms` · FastMCP `3.0 ms` |
 
 ---
 
@@ -139,11 +172,17 @@ PYTHONPATH=.:evaluation python -m unittest evaluation/test_phase1_v2.py
    ```
 5. **Run Full 4-Sweep Mem2ActBench Suite** (`full_stream N=1`, `full_stream N=235/309`, `matched_sessions N=1`, `matched_sessions N=235/309`):
    ```bash
-   # Table 3 split (400 tasks, 429 sessions, 235 tools)
+   # Table 3 split — 7B Reader (400 tasks, 429 sessions, 235 tools)
    modal run phase3_v3/modal_worker_v3.py --v3-suite --dataset-subdir Mem2ACTBench_small --concurrency 16
 
-   # Full held-out split (558 tasks, 2,029 sessions, 309 tools)
+   # Full held-out split — 7B Reader (558 tasks, 2,029 sessions, 309 tools)
    modal run phase3_v3/modal_worker_v3.py --v3-suite --dataset-subdir Mem2ACTBench --concurrency 16
+
+   # Table 3 split — 32B Reader (A100-80GB, 3 sweeps: full_stream N=1 & N=235, matched_sessions N=1)
+   modal run phase3_v3/modal_worker_v3.py --must-have-2 --concurrency 12
+
+   # Clean single-stream (concurrency=1) warm latency microbenchmark
+   modal run phase3_v3/modal_worker_v3.py --must-have-3
    ```
 6. **Always stop Modal GPUs when finished:**
    ```bash
@@ -155,10 +194,10 @@ PYTHONPATH=.:evaluation python -m unittest evaluation/test_phase1_v2.py
 
 ## 5. Remaining Benchmarks & Roadmap (In Progress)
 
-The following evaluations are planned/in progress to complete the submission package:
+Completed and remaining evaluations for the submission package:
 
-- [ ] **Second Reader Backbone (`Qwen/Qwen2.5-32B-Instruct`):** Evaluate `TriGate-SLM v3.1` with a 32B Reader on `Mem2ACTBench_small` (`full_stream N=1` & `N=235`) to verify backbone generality and compare directly against Mem2ActBench Table 3's 32B column.
-- [ ] **Clean `concurrency=1` Warm Latency Microbenchmark:** Measure isolated single-stream write, retrieval, reader, and end-to-end latencies (mean / P50 / P95) with zero vLLM queueing or cold-start skew.
+- [x] **Second Reader Backbone (`Qwen/Qwen2.5-32B-Instruct`):** Evaluated `TriGate-SLM v3.1` with a 32B Reader on `Mem2ACTBench_small` (`full_stream N=1`, `full_stream N=235`, `matched_sessions N=1`) — jumping to `20.91%` Arg F1 (`full_stream N=1`, beating 32B `LangMem`/`GenAgents`/`SCM` at 0 write LLM tokens) and `35.01%` / `54.19%` Conflict F1.
+- [x] **Clean `concurrency=1` Warm Latency Microbenchmark:** Measured isolated single-stream live uncached write (`198.4 ms` P50, `3.5 ms` P50 gates), retrieval (`218.6 ms` → `222.5 ms` P50 across `N=1 → 235`), and E2E query (`4.53 s` / `5.21 s` P50) latencies with zero queueing or cold-start skew.
 - [ ] **Component Ablations & Threshold Sensitivity:** Ablate `DeBERTa-NLI`, regex code extractor, 2-level scoping, domain routing, `ForgetGate`, snippets, and `fp32` vs. `fp16`, plus NLI threshold sensitivity curves.
 - [ ] **External Stateful Tool-Use Benchmark:** Evaluate `TriGate-SLM v3.1` on **`τ-bench` (Airline & Retail)** or **`BFCL v3 Multi-Turn`**, plus optionally **`LongMemEval`** (`knowledge-update` & `abstention`).
 - [ ] **Phase 1 & Phase 2 Unification:** Run `rag_bge` / `Mem0` on Phase 1's 398 checkpoints, integrate Phase 2's learned gate weights (`TriGate-W`) onto `TriGate-SLM v3.1` (`No Gates` vs. `TriGate-R` vs. `TriGate-W`), and run bounded-memory soft-forgetting stress tests.

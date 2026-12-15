@@ -7,7 +7,7 @@
 
 ## 1. Direct Comparison vs. Published Mem2ActBench Table 3 (`Qwen2.5-7B-Instruct`, `N = 1` Gold Tool, `full_stream`)
 
-*(Published Table 3 evaluates 400 tasks over 2,029 sessions at `N = 1`; `TriGate-SLM v3.1` is evaluated on the **entire 558 tasks / 2,029 sessions / 25,701 user turns**, and `v3.0`/`v2`/`v1`/`rag_bge` on `Mem2ACTBench_small` 400 tasks / 429 sessions.)*
+*(Per Mem2ActBench Section 4.1, published Table 3 evaluates all 7 frameworks across `Qwen2.5-7B`, `32B`, and `72B` on **400 tasks / 429 sessions** — an exact match to `Mem2ACTBench_small`. `TriGate-SLM v3.1` is additionally evaluated on the **4.7× larger full 558-task / 2,029-session / 25,701-turn** corpus.)*
 
 | Framework / Arm | Write LLM Calls / Turn | Est. / Actual Total LLM Tok / Query | **Tool Acc (TA ↑)** | **Arg F1 (↑)** | **Arg EM (↑)** | **Schema Valid (↑)** | **Conflict F1 (↑)** | Stored Memory / Footprint |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -25,6 +25,26 @@
 | **`TriGate Phase 3 v1` (`_small`)** | 1× 3B | 24,801 / q | 95.25% | 11.40% | 3.00% | 90.75% | 1.41% | 1,472 KV rows |
 
 > **Headline Finding:** Across all **7 published frameworks × 3 model scales (`7B`, `32B`, and `72B`)** in Table 3 of the Mem2ActBench paper, the highest Tool Accuracy (`TA`) anywhere is **`97.25%`** (`LangMem` on 32B) and **`96.75%`** (`Mem0` on 72B). **`TriGate-SLM` beats every framework at every model size on Tool Accuracy (`98.50%` on `_small`, `97.67%` on full 2,029-session `Mem2ACTBench`) using only a 7B Reader.**
+
+### 1B. Second Reader Backbone: `Qwen2.5-32B-Instruct` vs. Published Table 3 32B Column (`Mem2ACTBench_small`, 400 Tasks / 429 Sessions)
+
+*(Zero write-path LLM re-run: the exact same `<4 GB VRAM` T4 encoder write path serves both 7B and 32B Readers, while all published baselines scale their write-path LLM to 32B as well.)*
+
+| Framework / Arm (`Qwen2.5-32B-Instruct`, `full_stream N=1`) | Write LLM Calls / Turn | Total LLM Tok / Query | **Tool Acc (TA ↑)** | **Arg F1 (↑)** | **Arg EM (↑)** | **Schema Valid (↑)** | **Conflict F1 (↑)** | Stored Footprint |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| *LTMemory / RAG (paper)* | 0 *(no governance)* | ~500–600 | 90.20% | **33.87%** | — | — | — | Raw chunks |
+| *A-Mem (paper)* | 2–3× 32B | ~150k–250k *(est.)* | 92.25% | 33.72% | — | — | — | Linked notes |
+| *MemTree (paper)* | 1–2× 32B | ~80k–160k *(est.)* | 94.50% | 31.89% | — | — | — | Summary tree |
+| *Mem0 (paper)* | 2× 32B | ~140k–180k *(est.)* | 97.00% | 24.52% | — | — | — | Atomic facts |
+| **`TriGate-SLM v3.1 (32B Reader)`** (`20261215T064352Z_4d055dd9`) | **0** *(1 fused T4 RPC)* | **1,075 / q** *(~80–200× less!)* | 91.00% *(100% Conflict TA)* | **20.91%** *(+6.71 pp vs 7B; beats 3 baselines!)* | **11.75%** | 88.25% | **35.01%** *(+9.2 pp vs RAG; 26.1% EM)* | **31.95 MiB** (`fp16`, 10.2k active) |
+| *LangMem (paper)* | 1–2× 32B | ~100k–160k *(est.)* | **97.25%** | 18.72% | — | — | — | Semantic profiles |
+| *Generative Agents (paper)* | 1–2× 32B | ~100k–160k *(est.)* | 96.24% | 17.81% | — | — | — | Memory stream |
+| *SCM (paper)* | 1× 32B | ~80k *(est.)* | 95.75% | 17.35% | — | — | — | Turn summaries |
+
+- **All 3 `Qwen2.5-32B-Instruct` Sweeps (`Mem2ACTBench_small`, `fp16`):**
+  - `full_stream N=1` (`20261215T064352Z_4d055dd9`): **`20.91%` Arg F1**, **`11.75%` EM**, `91.00%` TSA, `88.25%` Schema Valid, **`35.01%` Conflict F1** (`100.0%` Conflict TSA, `26.09%` EM), **`32.88%` L4 F1**, `1,075` tok/q (`0` write), `94.2 ms` P50 write/turn, `31.95 MiB`.
+  - `full_stream N=235` (`20261215T065801Z_945feddb`): **`74.75%` Recall@16**, **`61.75%` TSA (+8.75 pp vs. RAG)**, **`13.93%` Arg F1 (+3.70 pp vs. 7B)**, `8.25%` EM, **`30.17%` Conflict F1 (+10.29 pp over `rag_bge` `19.88%`!)**, **`26.00%` L4 F1 (+5.71 pp vs. RAG)**, `4,336` tok/q.
+  - `matched_sessions N=1` (`20261215T070758Z_7f431dcf`): **`42.24%` Arg F1**, **`29.50%` EM**, **`54.19%` Conflict F1** (**`100.0%` Conflict TSA**, **`43.48%` Conflict EM**), **`48.99%` L1 / `48.42%` L4 F1**, `1,113` tok/q, `112.0 KiB/task`, `97.2 ms` P50 write/turn.
 
 ---
 
@@ -75,6 +95,18 @@ Mem2ActBench Section 5.1 observed a **+23 F1 jump** between passive 2,029-sessio
 | **Retrieval Latency / Query (Mean / P50 / P95)** | 3,071 / 2,063 / 5,817 ms | 595.0 / 509.8 / 977.1 ms | 804.9 / 7.52 / 1,213.4 ms | 450.9 / 373.6 / 964.1 ms |
 | **End-to-End Query Latency (Mean / P50 / P95)** | 26,137 / 10,095 / 32,826 ms | 22,745 / 21,804 / 34,933 ms | 8,923 / 8,012 / 14,221 ms | 28,741 / 22,343 / 42,943 ms |
 | **End-to-End Cycle Latency (Mean / P50 / P95)** | 31,894 / 15,852 / 38,583 ms | 28,487 / 27,546 / 40,675 ms | 10,982 / 10,013 / 18,875 ms | 30,810 / 24,196 / 45,457 ms |
+
+### 4B. Clean Single-Stream (`concurrency=1`) Warm Latency Microbenchmark (`20261215T071212Z_a48133ee`)
+
+*(Zero vLLM batch queueing, zero cache reuse, 3 discarded warmup calls, co-located Modal CPU↔GPU, `Qwen2.5-7B-Instruct` on L4 + fused `SlmEncoderService` on 1× T4, `10,188` active `fp16` records + `4,178` active snippets indexed.)*
+
+| Operation (Live Uncached, `concurrency=1`) | Samples | **Mean** | **P50** | **P95** | Breakdown / Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Write / Turn (End-to-End)** | 100 | **242.1 ms** | **198.4 ms** | **472.2 ms** | `fused_encoder_rpc` `162.7 / 129.5 / 285.2 ms`; `IG+FG` **`8.5 / 3.5 / 23.5 ms`** |
+| **Query `full_stream N=1` — Retrieval + OG** | 50 | **258.3 ms** | **218.6 ms** | **409.7 ms** | **4.8%** of E2E query latency |
+| **Query `full_stream N=1` — E2E** | 50 | **4,634.9 ms** | **4,529.7 ms** | **6,172.8 ms** | Reader `4,373.5 / 4,262.9 / 5,940.7 ms` · FastMCP `3.2 ms` |
+| **Query `full_stream N=235` — Retrieval + OG** | 50 | **259.1 ms** | **222.5 ms** | **440.6 ms** | **+0.8 ms mean / +3.9 ms P50** scaling `1 → 235` tools |
+| **Query `full_stream N=235` — E2E** | 50 | **5,496.1 ms** | **5,211.0 ms** | **7,870.2 ms** | Reader `5,234.0 / 4,939.4 / 7,631.4 ms` · FastMCP `3.0 ms` |
 
 ---
 

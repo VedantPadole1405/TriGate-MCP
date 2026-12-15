@@ -471,7 +471,7 @@ async def run_mem2act_v3_evaluation(
         or not has_write_hooks
         or reader_client is None
     ):
-        slm_svc, rd_c = await resolve_v3_modal_clients_async(modal_app=modal_app)
+        slm_svc, rd_c = await resolve_v3_modal_clients_async(modal_app=modal_app, reader_model=reader_model)
         async_embed_batch_fn = async_embed_batch_fn or (lambda texts: slm_svc.embed_batch.remote.aio(texts))
         async_nli_fn = async_nli_fn or (lambda p, h: slm_svc.nli_score.remote.aio(p, h))
         async_gliner_fn = async_gliner_fn or (lambda text, labels, thr: slm_svc.extract_spans.remote.aio(text, labels, thr))

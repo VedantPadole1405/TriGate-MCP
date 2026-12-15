@@ -174,6 +174,24 @@ Source CSV: `results/phase3_v3/eval_results_detailed.csv` (co-located Modal CPU�
 | **End-to-End Query Latency (Mean / P50 / P95)** | 26,137 / 10,095 / 32,826 ms | 22,745 / 21,804 / 34,933 ms | 8,923 / 8,012 / 14,221 ms | 28,741 / 22,343 / 42,943 ms |
 | **End-to-End Cycle Latency (Write + Query, Mean / P50 / P95)** | 31,894 / 15,852 / 38,583 ms | 28,487 / 27,546 / 40,675 ms | 10,982 / 10,013 / 18,875 ms | 30,810 / 24,196 / 45,457 ms |
 
+### 2F. Must-Have 2 (`Qwen/Qwen2.5-32B-Instruct` Reader) & Must-Have 3 (Clean `concurrency=1` Warm Latency Microbenchmark)
+
+#### `Qwen/Qwen2.5-32B-Instruct` Reader on `Mem2ACTBench_small` (`TriGate-SLM v3.1`, `fp16`, 400 Tasks / 429 Sessions)
+
+| Sweep (Run ID) | Recall@K | TSA | **Arg F1** | **Arg EM** | Schema Valid | **Conflict F1** *(TSA / EM)* | L4 F1 | Total LLM Tok / Q *(Write)* | Stored Memory (`fp16`) | Write P50 / Turn |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `full_stream N=1` (`20261215T064352Z_4d055dd9`) | 100.0% | 91.00% | **20.91%** *(+6.71 pp vs 7B; beats 32B LangMem/GenAgents/SCM)* | **11.75%** | 88.25% | **35.01%** *(100.0% / 26.09%)* | **32.88%** | **1,075 / q** *(0 write)* | **31.95 MiB** *(10,188 active)* | **94.2 ms** |
+| `full_stream N=235` (`20261215T065801Z_945feddb`) | **74.75%** | **61.75%** | **13.93%** *(+3.70 pp vs 7B)* | **8.25%** | 81.25% | **30.17%** *(+10.3 pp vs RAG)* | **26.00%** | 4,336 / q *(0 write)* | **31.95 MiB** *(10,188 active)* | **94.0 ms** |
+| `matched_sessions N=1` (`20261215T070758Z_7f431dcf`) | 100.0% | 83.25% | **42.24%** | **29.50%** | 79.25% | **54.19%** *(100.0% / 43.48%)* | **48.42%** | **1,113 / q** *(0 write)* | **112.0 KiB/task** *(36.4/task)* | **97.2 ms** |
+
+#### Clean Single-Stream (`concurrency=1`) Warm Latency Microbenchmark (`20261215T071212Z_a48133ee`, `Qwen2.5-7B-Instruct`)
+
+| Live Uncached Operation (`concurrency=1`, 3 warmup calls discarded) | `n` | **Mean** | **P50** | **P95** | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Write / Turn (E2E)** | 100 | **242.1 ms** | **198.4 ms** | **472.2 ms** | Fused T4 RPC `162.7 / 129.5 / 285.2 ms`; `IG+FG` **`8.5 / 3.5 / 23.5 ms`** |
+| **Query `full_stream N=1` — Retrieval + OG / E2E** | 50 | **258.3 ms** / **4,634.9 ms** | **218.6 ms** / **4,529.7 ms** | **409.7 ms** / **6,172.8 ms** | Retrieval = **4.8%** of E2E; FastMCP `3.2 ms` |
+| **Query `full_stream N=235` — Retrieval + OG / E2E** | 50 | **259.1 ms** / **5,496.1 ms** | **222.5 ms** / **5,211.0 ms** | **440.6 ms** / **7,870.2 ms** | **+0.8 ms mean / +3.9 ms P50** scaling 1 → 235 tools |
+
 ---
 
 ## 3. Phase 1 Exact Regression: Phase 1 vs. v1 vs. v2 vs. v2.1 vs. v3 (`TriGate-SLM`)

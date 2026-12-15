@@ -340,3 +340,36 @@ def qwen_reader_7b() -> None:
         "Qwen/Qwen2.5-7B-Instruct",
     ]
     subprocess.Popen(cmd)
+
+
+@app.function(
+    gpu="A100-80GB",
+    image=vllm_image,
+    volumes={HF_CACHE_DIR: hf_volume},
+    scaledown_window=300,
+    timeout=1200,
+    max_containers=2,
+)
+@modal.concurrent(max_inputs=16)
+@modal.web_server(port=8000, startup_timeout=600)
+def qwen_reader_32b() -> None:
+    """OpenAI-compatible vLLM server for query-time 32B Reader ONLY (Qwen/Qwen2.5-32B-Instruct)."""
+    cmd = [
+        "vllm",
+        "serve",
+        "Qwen/Qwen2.5-32B-Instruct",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--dtype",
+        "bfloat16",
+        "--max-model-len",
+        "8192",
+        "--gpu-memory-utilization",
+        "0.92",
+        "--enable-prefix-caching",
+        "--served-model-name",
+        "Qwen/Qwen2.5-32B-Instruct",
+    ]
+    subprocess.Popen(cmd)
