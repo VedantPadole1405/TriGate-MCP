@@ -602,6 +602,288 @@ MUST_HAVE_2_SUITE: list[tuple[str, str, bool, int]] = [
     ("matched_sessions_gold1", "matched_sessions", True, 1),
 ]
 
+# Mem2ActBench Component Ablations (all on Mem2ACTBench_small, 400 tasks, Qwen2.5-7B-Instruct)
+# Each dict specifies (label, eval_scope, gold_tool_only, top_k_tools, ext_cache_tag, kwargs)
+MEM2ACT_ABLATION_SPECS: list[dict[str, Any]] = [
+    {
+        "label": "no_forget_gate",
+        "eval_scope": "full_stream",
+        "gold_tool_only": True,
+        "top_k_tools": 1,
+        "ext_cache_tag": "v31",
+        "kwargs": {"use_forget_gate": False},
+    },
+    {
+        "label": "no_scoping",
+        "eval_scope": "full_stream",
+        "gold_tool_only": True,
+        "top_k_tools": 1,
+        "ext_cache_tag": "v31",
+        "kwargs": {"use_scoped_keys": False},
+    },
+    {
+        "label": "no_domain_routing",
+        "eval_scope": "full_stream",
+        "gold_tool_only": False,
+        "top_k_tools": 16,
+        "ext_cache_tag": "v31",
+        "kwargs": {"use_domain_routing": False},
+    },
+    {
+        "label": "no_snippets",
+        "eval_scope": "full_stream",
+        "gold_tool_only": True,
+        "top_k_tools": 1,
+        "ext_cache_tag": "v31",
+        "kwargs": {"use_snippets": False},
+    },
+    {
+        "label": "fp32_vectors",
+        "eval_scope": "full_stream",
+        "gold_tool_only": True,
+        "top_k_tools": 1,
+        "ext_cache_tag": "v31",
+        "kwargs": {"embed_dtype": "float32"},
+    },
+    {
+        "label": "no_regex_codes",
+        "eval_scope": "full_stream",
+        "gold_tool_only": True,
+        "top_k_tools": 1,
+        "ext_cache_tag": "ablation_no_regex",
+        "kwargs": {"use_regex_codes": False},
+    },
+    {
+        "label": "no_nli",
+        "eval_scope": "full_stream",
+        "gold_tool_only": True,
+        "top_k_tools": 1,
+        "ext_cache_tag": "ablation_no_nli",
+        "kwargs": {"use_nli": False},
+    },
+]
+
+STRESS_ABLATION_SPECS: list[dict[str, Any]] = [
+    {"label": "stress_no_nli", "families": "distractors,corrections,cross_tool", "kwargs": {"use_nli": False}},
+    {"label": "stress_no_forget_gate", "families": "distractors,corrections,cross_tool", "kwargs": {"use_forget_gate": False}},
+    {"label": "nli_thr_025", "families": "distractors,corrections", "kwargs": {"nli_other_thr": 0.25, "nli_hyp_thr": 0.40}},
+    {"label": "nli_thr_035", "families": "distractors,corrections", "kwargs": {"nli_other_thr": 0.35, "nli_hyp_thr": 0.50}},
+    {"label": "nli_thr_045", "families": "distractors,corrections", "kwargs": {"nli_other_thr": 0.45, "nli_hyp_thr": 0.60}},
+    {"label": "nli_thr_055", "families": "distractors,corrections", "kwargs": {"nli_other_thr": 0.55, "nli_hyp_thr": 0.70}},
+    {"label": "nli_thr_065", "families": "distractors,corrections", "kwargs": {"nli_other_thr": 0.65, "nli_hyp_thr": 0.80}},
+]
+
+
+@app.function(
+    image=worker_v3_image,
+    cpu=4.0,
+    memory=12288,
+    timeout=14400,
+    volumes={CHECKPOINT_DIR: checkpoint_volume},
+)
+def run_mem2act_ablations_v3_on_modal(
+    *,
+    mode: str = "parity_7b",
+    dataset_subdir: str = "Mem2ACTBench_small",
+    reader_model: str = "Qwen/Qwen2.5-7B-Instruct",
+    limit: int | None = None,
+    concurrency: int = 16,
+    modal_app: str = "trigate-phase3-v3-gpu",
+) -> list[dict[str, Any]]:
+    """Resumable, checkpointed Modal runner for 7B Table 3 Parity & Mem2ActBench Component Ablations."""
+    import sys as _sys
+
+    _sys.path.insert(0, "/app")
+    from phase3.stage3_extractor import CachedBatchEmbedder
+    from phase3_v3.eval_mem2act_v3 import run_mem2act_v3_evaluation
+    from phase3_v3.eval_phase1_v3 import resolve_v3_modal_clients_async
+
+    async def _run_all() -> list[dict[str, Any]]:
+        slm_svc, rd_c = await resolve_v3_modal_clients_async(modal_app=modal_app, reader_model=reader_model)
+        async_embed = lambda texts: slm_svc.embed_batch.remote.aio(texts)
+        async_nli = lambda p, h: slm_svc.nli_score.remote.aio(p, h)
+        async_gliner = lambda text, labels, thr: slm_svc.extract_spans.remote.aio(text, labels, thr)
+        async_fused = lambda turn_text, clauses, labels, hyps, thr: slm_svc.analyze_clauses_fused.remote.aio(
+            turn_text, clauses, labels, hyps, thr
+        )
+        shared_embedder = CachedBatchEmbedder(None, async_embed_batch_fn=async_embed, max_entries=524288)
+
+        v3_dir = Path(CHECKPOINT_DIR) / "v3"
+        abl_dir = v3_dir / "ablations"
+        abl_dir.mkdir(parents=True, exist_ok=True)
+
+        if mode == "parity_7b":
+            specs = [
+                {
+                    "label": f"parity_7b_{lbl}",
+                    "ablation_name": "full",
+                    "eval_scope": sc,
+                    "gold_tool_only": g1,
+                    "top_k_tools": tk,
+                    "ext_cache_tag": "v31",
+                    "kwargs": {},
+                }
+                for lbl, sc, g1, tk in MUST_HAVE_2_SUITE
+            ]
+        else:
+            specs = [dict(s, ablation_name=s["label"]) for s in MEM2ACT_ABLATION_SPECS]
+
+        outputs: list[dict[str, Any]] = []
+        for idx, spec in enumerate(specs, start=1):
+            label = spec["label"]
+            slug = re.sub(r"[^a-zA-Z0-9_.-]+", "_", f"{dataset_subdir}_{label}_n{limit or 'all'}")
+            comp_dir = abl_dir / slug
+            sum_file = comp_dir / "summary.json"
+            csv_file = comp_dir / "tasks.csv"
+            if sum_file.exists() and csv_file.exists():
+                print(f"\n[ablation {idx}/{len(specs)}] RESUME SKIP (already saved): {slug}", flush=True)
+                outputs.append(
+                    {
+                        "label": label,
+                        "slug": slug,
+                        "summary": json.loads(sum_file.read_text(encoding="utf-8")),
+                        "tasks_csv": csv_file.read_text(encoding="utf-8"),
+                    }
+                )
+                continue
+
+            print(
+                f"\n================ [ablation {idx}/{len(specs)}] {label} "
+                f"(scope={spec['eval_scope']}, gold1={spec['gold_tool_only']}, warm_emb={len(shared_embedder._cache)}) ================",
+                flush=True,
+            )
+            ext_cache = v3_dir / f"session_extractions_slm_{spec['ext_cache_tag']}_{dataset_subdir}.jsonl"
+            ckpt_path = abl_dir / f"ckpt_{slug}.jsonl"
+            summary = await run_mem2act_v3_evaluation(
+                dataset_dir=Path("/app/data/Mem2ActBench") / dataset_subdir,
+                results_csv=Path("/tmp/modal_v3_abl.csv"),
+                out_dir=Path("/tmp/modal_v3_abl_runs"),
+                modal_app=modal_app,
+                reader_model=reader_model,
+                top_k_tools=spec["top_k_tools"],
+                gold_tool_only=spec["gold_tool_only"],
+                eval_scope=spec["eval_scope"],
+                limit=limit,
+                concurrency=concurrency,
+                execution_env="modal_cpu_colocated_with_gpu",
+                checkpoint_jsonl=ckpt_path,
+                extraction_cache_jsonl=ext_cache,
+                on_checkpoint=checkpoint_volume.commit.aio,
+                ablation_name=spec["ablation_name"],
+                shared_embedder=shared_embedder,
+                async_nli_fn=async_nli,
+                async_gliner_fn=async_gliner,
+                async_fused_fn=async_fused,
+                reader_client=rd_c,
+                **spec["kwargs"],
+            )
+            run_id = summary["run_id"]
+            tasks_csv = (Path("/tmp/modal_v3_abl_runs") / run_id / "tasks.csv").read_text(encoding="utf-8")
+            comp_dir.mkdir(parents=True, exist_ok=True)
+            sum_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            csv_file.write_text(tasks_csv, encoding="utf-8")
+            await checkpoint_volume.commit.aio()
+            print(
+                f"[ablation {idx}/{len(specs)} DONE] {label}: TSA={summary['tool_selection_accuracy']*100:.2f}% "
+                f"F1={summary['argument_f1']*100:.2f}% EM={summary['argument_exact_match']*100:.2f}% "
+                f"Schema={summary['schema_valid_rate']*100:.2f}% ConfF1={(summary.get('conflict_resolution_f1') or 0)*100:.2f}% "
+                f"Bytes={summary['stored_memory_total_bytes']/(1024*1024):.2f}MiB",
+                flush=True,
+            )
+            outputs.append({"label": label, "slug": slug, "summary": summary, "tasks_csv": tasks_csv})
+        return outputs
+
+    return asyncio.run(_run_all())
+
+
+@app.function(
+    image=worker_v3_image,
+    cpu=4.0,
+    memory=8192,
+    timeout=14400,
+    volumes={CHECKPOINT_DIR: checkpoint_volume},
+)
+def run_stress_ablations_v3_on_modal(
+    *,
+    reader_model: str = "Qwen/Qwen2.5-7B-Instruct",
+    concurrency: int = 16,
+    limit_configs: int | None = None,
+    modal_app: str = "trigate-phase3-v3-gpu",
+) -> list[dict[str, Any]]:
+    """Resumable, checkpointed Modal runner for 398-checkpoint stress ablations + 5-point NLI sensitivity curve."""
+    import sys as _sys
+
+    _sys.path.insert(0, "/app")
+    from phase3.stage3_extractor import CachedBatchEmbedder
+    from phase3_v3.eval_phase1_v3 import resolve_v3_modal_clients_async, run_phase1_v3_regression
+
+    async def _run_all() -> list[dict[str, Any]]:
+        slm_svc, rd_c = await resolve_v3_modal_clients_async(modal_app=modal_app, reader_model=reader_model)
+        async_embed = lambda texts: slm_svc.embed_batch.remote.aio(texts)
+        async_nli = lambda p, h: slm_svc.nli_score.remote.aio(p, h)
+        async_gliner = lambda text, labels, thr: slm_svc.extract_spans.remote.aio(text, labels, thr)
+        shared_embedder = CachedBatchEmbedder(None, async_embed_batch_fn=async_embed, max_entries=262144)
+
+        abl_dir = Path(CHECKPOINT_DIR) / "v3" / "ablations"
+        abl_dir.mkdir(parents=True, exist_ok=True)
+        outputs: list[dict[str, Any]] = []
+        for idx, spec in enumerate(STRESS_ABLATION_SPECS, start=1):
+            label = spec["label"]
+            slug = re.sub(r"[^a-zA-Z0-9_.-]+", "_", f"{label}_n{limit_configs or 'all'}")
+            comp_dir = abl_dir / slug
+            sum_file = comp_dir / "summary.json"
+            qcsv_file = comp_dir / "queries.csv"
+            if sum_file.exists() and qcsv_file.exists():
+                print(f"\n[stress-ablation {idx}/{len(STRESS_ABLATION_SPECS)}] RESUME SKIP (already saved): {slug}", flush=True)
+                outputs.append(
+                    {
+                        "label": label,
+                        "slug": slug,
+                        "summary": json.loads(sum_file.read_text(encoding="utf-8")),
+                        "queries_csv": qcsv_file.read_text(encoding="utf-8"),
+                    }
+                )
+                continue
+
+            print(
+                f"\n================ [stress-ablation {idx}/{len(STRESS_ABLATION_SPECS)}] {label} "
+                f"(families={spec['families']}, kwargs={spec['kwargs']}) ================",
+                flush=True,
+            )
+            summary = await run_phase1_v3_regression(
+                manifest_path=Path("/app/results/phase1/v2_final/20261208T205942Z_32833f8f/manifest.json"),
+                out_dir=Path("/tmp/modal_p1_v3_abl"),
+                families=[f.strip() for f in spec["families"].split(",") if f.strip()],
+                modal_app=modal_app,
+                reader_model=reader_model,
+                concurrency=concurrency,
+                limit_configs=limit_configs,
+                execution_env="modal_cpu_colocated_with_gpu",
+                ablation_name=label,
+                shared_embedder=shared_embedder,
+                async_nli_fn=async_nli,
+                async_gliner_fn=async_gliner,
+                reader_client=rd_c,
+                **spec["kwargs"],
+            )
+            run_id = summary["run_id"]
+            qcsv = (Path("/tmp/modal_p1_v3_abl") / run_id / "queries.csv").read_text(encoding="utf-8")
+            comp_dir.mkdir(parents=True, exist_ok=True)
+            sum_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            qcsv_file.write_text(qcsv, encoding="utf-8")
+            await checkpoint_volume.commit.aio()
+            print(
+                f"[stress-ablation {idx}/{len(STRESS_ABLATION_SPECS)} DONE] {label}: "
+                f"Overall={summary['overall_strict_success_rate']*100:.2f}% "
+                f"F1={summary['overall_parameter_f1']*100:.2f}% "
+                f"by_fam={ {k: round(v['strict_success_rate']*100, 2) for k, v in summary['by_family'].items()} }",
+                flush=True,
+            )
+            outputs.append({"label": label, "slug": slug, "summary": summary, "queries_csv": qcsv})
+        return outputs
+
+    return asyncio.run(_run_all())
+
 
 @app.local_entrypoint()
 def main(
@@ -609,6 +891,9 @@ def main(
     v3_suite: bool = False,
     must_have_2: bool = False,
     must_have_3: bool = False,
+    ablation_parity: bool = False,
+    ablation_mem2act: bool = False,
+    ablation_stress: bool = False,
     families: str = "distractors,corrections,cross_tool",
     dataset_subdir: str = "Mem2ACTBench_small",
     reader_model: str = "Qwen/Qwen2.5-7B-Instruct",
@@ -620,6 +905,54 @@ def main(
 ) -> None:
     from phase3.eval_mem2act import append_summary_csv
     from phase3_v3.eval_mem2act_v3 import append_detailed_csv
+
+    if ablation_parity or ablation_mem2act:
+        mode = "parity_7b" if ablation_parity else "mem2act_ablations"
+        outputs = run_mem2act_ablations_v3_on_modal.remote(
+            mode=mode,
+            dataset_subdir=dataset_subdir,
+            reader_model=reader_model,
+            limit=limit if limit > 0 else None,
+            concurrency=concurrency,
+        )
+        abl_local = Path("results/phase3_v3/ablations")
+        abl_local.mkdir(parents=True, exist_ok=True)
+        for out in outputs:
+            d = abl_local / out["slug"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "summary.json").write_text(json.dumps(out["summary"], indent=2), encoding="utf-8")
+            (d / "tasks.csv").write_text(out["tasks_csv"], encoding="utf-8")
+            s = out["summary"]
+            print(
+                f"SAVED {out['label']} -> {d}: TSA={s['tool_selection_accuracy']*100:.2f}% "
+                f"F1={s['argument_f1']*100:.2f}% EM={s['argument_exact_match']*100:.2f}% "
+                f"Schema={s['schema_valid_rate']*100:.2f}% ConfF1={(s.get('conflict_resolution_f1') or 0)*100:.2f}% "
+                f"Tok/Q={s['avg_tokens_per_task']} Mem={s['stored_memory_total_bytes']/(1024*1024):.2f}MiB",
+                flush=True,
+            )
+        return
+
+    if ablation_stress:
+        outputs = run_stress_ablations_v3_on_modal.remote(
+            reader_model=reader_model,
+            concurrency=concurrency,
+            limit_configs=limit if limit > 0 else None,
+        )
+        abl_local = Path("results/phase3_v3/ablations")
+        abl_local.mkdir(parents=True, exist_ok=True)
+        for out in outputs:
+            d = abl_local / out["slug"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "summary.json").write_text(json.dumps(out["summary"], indent=2), encoding="utf-8")
+            (d / "queries.csv").write_text(out["queries_csv"], encoding="utf-8")
+            s = out["summary"]
+            fams = {k: round(v["strict_success_rate"] * 100, 2) for k, v in s["by_family"].items()}
+            print(
+                f"SAVED {out['label']} -> {d}: Overall={s['overall_strict_success_rate']*100:.2f}% "
+                f"F1={s['overall_parameter_f1']*100:.2f}% by_family={fams}",
+                flush=True,
+            )
+        return
 
     if must_have_3:
         report = run_latency_microbench_v3_on_modal.remote(

@@ -71,7 +71,14 @@ async def run_phase1_v3_regression(
     concurrency: int = 16,
     limit_configs: int | None = None,
     execution_env: str = "local_mac_to_modal_gpu",
-    # Offline unit test hooks
+    # Ablation & threshold sensitivity hooks (default = full locked TriGate-SLM v3)
+    ablation_name: str = "full",
+    use_nli: bool = True,
+    use_forget_gate: bool = True,
+    nli_other_thr: float = 0.35,
+    nli_hyp_thr: float = 0.50,
+    # Offline unit test hooks & suite-level embedder reuse
+    shared_embedder: CachedBatchEmbedder | None = None,
     embed_batch_fn=None,
     async_embed_batch_fn=None,
     nli_fn=None,
@@ -89,18 +96,18 @@ async def run_phase1_v3_regression(
         selected_tasks = selected_tasks[:limit_configs]
 
     if (
-        (embed_batch_fn is None and async_embed_batch_fn is None)
-        or (nli_fn is None and async_nli_fn is None)
+        (shared_embedder is None and embed_batch_fn is None and async_embed_batch_fn is None)
+        or (use_nli and nli_fn is None and async_nli_fn is None)
         or (gliner_fn is None and async_gliner_fn is None)
         or reader_client is None
     ):
-        slm_svc, rd_c = await resolve_v3_modal_clients_async(modal_app=modal_app)
+        slm_svc, rd_c = await resolve_v3_modal_clients_async(modal_app=modal_app, reader_model=reader_model)
         async_embed_batch_fn = async_embed_batch_fn or (lambda texts: slm_svc.embed_batch.remote.aio(texts))
         async_nli_fn = async_nli_fn or (lambda p, h: slm_svc.nli_score.remote.aio(p, h))
         async_gliner_fn = async_gliner_fn or (lambda text, labels, thr: slm_svc.extract_spans.remote.aio(text, labels, thr))
         reader_client = reader_client or rd_c
 
-    embedder = CachedBatchEmbedder(embed_batch_fn, async_embed_batch_fn=async_embed_batch_fn)
+    embedder = shared_embedder if shared_embedder is not None else CachedBatchEmbedder(embed_batch_fn, async_embed_batch_fn=async_embed_batch_fn)
     gate_cfg = config_for(gate_mode, base=GateConfig(theta_I=ig_threshold, novelty_mode="key_scope"))
     policy = _phase1_policy()
 
@@ -138,6 +145,9 @@ async def run_phase1_v3_regression(
                 scoped_keys=False,
                 allow_open_keys=False,
                 default_scope_level="task",
+                use_nli=use_nli,
+                nli_other_thr=nli_other_thr,
+                nli_hyp_thr=nli_hyp_thr,
             )
 
             ctx = Context("synthetic-user", "synthetic-account", "session1", case["case_id"])
@@ -179,11 +189,16 @@ async def run_phase1_v3_regression(
                         )
                         for c in ext.candidates
                     ]
-                    if scoped_cands or not gate_cfg.rules_only:
-                        to_embed = [ext.intent] + [c.memory.semantic_text for c in scoped_cands]
+                    cands_eff = (
+                        scoped_cands
+                        if use_forget_gate
+                        else [c for c in scoped_cands if c.memory.identity not in engine.store._records]
+                    )
+                    if cands_eff or not gate_cfg.rules_only:
+                        to_embed = [ext.intent] + [c.memory.semantic_text for c in cands_eff]
                         await embedder.aprecompute(to_embed)
                         t_g = perf_counter()
-                        engine.process(ext.intent or msg, scoped_cands, turn_tools, ctx, now=now)
+                        engine.process(ext.intent or msg, cands_eff, turn_tools, ctx, now=now)
                         g_ms = (perf_counter() - t_g) * 1000.0
                     else:
                         g_ms = 0.0
@@ -347,6 +362,11 @@ async def run_phase1_v3_regression(
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "execution_env": execution_env,
         "architecture": "TriGate-SLM-v3 (Zero-LLM Write Path: DeBERTa-v3-NLI + GLiNER + BGE-M3)",
+        "ablation": ablation_name,
+        "use_nli": use_nli,
+        "use_forget_gate": use_forget_gate,
+        "nli_other_thr": nli_other_thr,
+        "nli_hyp_thr": nli_hyp_thr,
         "manifest_source": str(manifest_path),
         "families": list(families),
         "gate_mode": gate_mode,

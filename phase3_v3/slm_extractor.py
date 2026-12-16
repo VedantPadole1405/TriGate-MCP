@@ -179,9 +179,14 @@ class TriGateSlmExtractor:
         allow_open_keys: bool = False,
         default_scope_level: str = "persistent",
         min_bind_score: float = 0.46,
+        use_nli: bool = True,
+        use_regex_codes: bool = True,
+        nli_other_thr: float = 0.35,
+        nli_hyp_thr: float = 0.50,
+        nli_update_thr: float = 0.55,
     ):
         if fused_fn is None and async_fused_fn is None:
-            if nli_fn is None and async_nli_fn is None:
+            if use_nli and nli_fn is None and async_nli_fn is None:
                 raise ValueError("Provide nli_fn, async_nli_fn, fused_fn, or async_fused_fn")
             if gliner_fn is None and async_gliner_fn is None:
                 raise ValueError("Provide gliner_fn, async_gliner_fn, fused_fn, or async_fused_fn")
@@ -199,6 +204,11 @@ class TriGateSlmExtractor:
         self.allow_open_keys = allow_open_keys
         self.default_scope_level = default_scope_level
         self.min_bind_score = min_bind_score
+        self.use_nli = use_nli
+        self.use_regex_codes = use_regex_codes
+        self.nli_other_thr = float(nli_other_thr)
+        self.nli_hyp_thr = float(nli_hyp_thr)
+        self.nli_update_thr = float(nli_update_thr)
 
     def _prepare_fields(self, shortlisted_tools: Sequence[Tool]) -> tuple[dict[str, Field], list[Field], list[str]]:
         field_map: dict[str, Field] = {}
@@ -233,23 +243,27 @@ class TriGateSlmExtractor:
         - Third-party / media / hypothetical distractors: p_other >= 0.39 or p_hyp >= 0.51
         - Explicit updates: p_update >= 0.55 (or explicit correction cue + p_update >= 0.25)
         """
+        corr_cue = has_correction_cue(clause)
+        if not self.use_nli:
+            return True, corr_cue, 0.85
         if _UNCHANGED_RE.search(clause):
             return False, False, 0.0
         p_self, p_other, p_hyp, p_update, p_chat = (float(scores[i]) for i in range(5))
-        corr_cue = has_correction_cue(clause)
 
         # Reject third-party, media/article, or hypothetical/negated clauses cleanly
-        if p_other >= 0.35 or p_hyp >= 0.50:
+        if p_other >= self.nli_other_thr or p_hyp >= self.nli_hyp_thr:
             return False, False, 0.0
         # Inherit full-message third-party/hypothetical attribution for follow-up sentences lacking first-person/update cues
+        msg_other_thr = min(0.95, self.nli_other_thr + 0.10)
+        msg_hyp_thr = min(0.95, self.nli_hyp_thr + 0.10)
         if msg_scores is not None and not _FIRST_PERSON_RE.search(clause) and not corr_cue:
-            if float(msg_scores[H_OTHER]) >= 0.45 or float(msg_scores[H_HYP]) >= 0.60:
+            if float(msg_scores[H_OTHER]) >= msg_other_thr or float(msg_scores[H_HYP]) >= msg_hyp_thr:
                 return False, False, 0.0
         # Reject explicit casual chitchat only when NLI strongly flags it and there is no update cue
         if p_chat >= 0.65 and not corr_cue:
             return False, False, 0.0
 
-        is_update = bool((p_update >= 0.55) or (corr_cue and p_update >= 0.25))
+        is_update = bool((p_update >= self.nli_update_thr) or (corr_cue and p_update >= max(0.15, self.nli_update_thr - 0.30)))
         conf = max(0.75, min(0.98, 1.0 - max(p_other, p_hyp * 0.5)))
         return True, is_update, conf
 
@@ -499,7 +513,7 @@ class TriGateSlmExtractor:
                 else "general"
             )
             # Combine high-precision regex IDs/codes/tickers + GLiNER spans
-            code_spans = self._extract_structured_code_spans(clause)
+            code_spans = self._extract_structured_code_spans(clause) if self.use_regex_codes else []
             aug_spans = list(code_spans)
             existing_texts = {str(s.get("text", "")).strip().lower() for s in aug_spans}
             for sp in spans:
@@ -677,11 +691,15 @@ class TriGateSlmExtractor:
 
         # 1. Batched DeBERTa-v3-NLI attribution + update classification
         premises = list(clauses) + ([message] if len(clauses) > 1 else [])
-        t_nli = perf_counter()
-        nli_scores = self._run_nli_sync(premises)
-        stats.nli_ms = (perf_counter() - t_nli) * 1000.0
-        stats.nli_calls = 1
-        msg_scores = nli_scores[-1] if len(clauses) > 1 else nli_scores[0]
+        if self.use_nli:
+            t_nli = perf_counter()
+            nli_scores = self._run_nli_sync(premises)
+            stats.nli_ms = (perf_counter() - t_nli) * 1000.0
+            stats.nli_calls = 1
+            msg_scores = nli_scores[-1] if len(clauses) > 1 else nli_scores[0]
+        else:
+            nli_scores = [[0.9, 0.0, 0.0, 0.0, 0.0] for _ in premises]
+            msg_scores = nli_scores[0]
 
         kept_meta: list[tuple[str, bool, float]] = []
         for idx, cl in enumerate(clauses):
@@ -746,7 +764,16 @@ class TriGateSlmExtractor:
             return Extraction(intent=message[:120], candidates=[]), [], stats
 
         # Fast path: single fused T4 RPC (BGE-M3 + DeBERTa-v3-NLI + GLiNER) when allow_open_keys=True!
-        if self.allow_open_keys and (self.async_fused_fn is not None or self.fused_fn is not None):
+        # Note: fused RPC only runs GLiNER on clauses passing default NLI thresholds server-side,
+        # so when use_nli=False or non-default NLI thresholds are requested, use the separate NLI+GLiNER path.
+        use_fused = (
+            self.allow_open_keys
+            and self.use_nli
+            and abs(self.nli_other_thr - 0.35) < 1e-6
+            and abs(self.nli_hyp_thr - 0.50) < 1e-6
+            and (self.async_fused_fn is not None or self.fused_fn is not None)
+        )
+        if use_fused:
             t_fused = perf_counter()
             if self.async_fused_fn is not None:
                 fused_res = self.async_fused_fn(
@@ -836,11 +863,15 @@ class TriGateSlmExtractor:
             return Extraction(intent=message[:120], candidates=[]), shortlisted_tools, stats
 
         premises = list(clauses) + ([message] if len(clauses) > 1 else [])
-        t_nli = perf_counter()
-        nli_scores = await self._run_nli_async(premises)
-        stats.nli_ms = (perf_counter() - t_nli) * 1000.0
-        stats.nli_calls = 1
-        msg_scores = nli_scores[-1] if len(clauses) > 1 else nli_scores[0]
+        if self.use_nli:
+            t_nli = perf_counter()
+            nli_scores = await self._run_nli_async(premises)
+            stats.nli_ms = (perf_counter() - t_nli) * 1000.0
+            stats.nli_calls = 1
+            msg_scores = nli_scores[-1] if len(clauses) > 1 else nli_scores[0]
+        else:
+            nli_scores = [[0.9, 0.0, 0.0, 0.0, 0.0] for _ in premises]
+            msg_scores = nli_scores[0]
 
         kept_meta: list[tuple[str, bool, float]] = []
         for idx, cl in enumerate(clauses):

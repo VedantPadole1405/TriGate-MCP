@@ -273,6 +273,29 @@ def project_tools_for_scoped_candidates_v3(
     return projected
 
 
+def _shortlist_no_domain_routing(
+    shortlister: ToolShortlister,
+    query: str,
+    q_vec: np.ndarray,
+    *,
+    top_k: int,
+    active_memory_keys: Sequence[str] = (),
+) -> tuple[list[Tool], float]:
+    """Ablation helper (`- Domain Routing`): plain global hybrid BGE-M3 + BM25 ranking without 12-domain partitioning."""
+    t0 = perf_counter()
+    if not shortlister.tools:
+        return [], 0.0
+    scores = shortlister._rank_scores(
+        query,
+        q_vec,
+        active_memory_keys=active_memory_keys,
+        dense_weight=0.65,
+        memory_boost=0.06,
+    )
+    order = np.argsort(-scores)[: min(top_k, len(shortlister.tools))].tolist()
+    return [shortlister.tools[i] for i in order], (perf_counter() - t0) * 1000.0
+
+
 def _process_turn_scoped(
     shared_store: MemoryStore,
     embedder: CachedBatchEmbedder,
@@ -283,13 +306,23 @@ def _process_turn_scoped(
     gtools: Sequence[Tool],
     ctx: Context,
     now: float,
+    *,
+    use_forget_gate: bool = True,
 ) -> Any:
     """Run unmodified TriGateEngine IG/FG on only the candidate-matching identities in shared_store.
 
     Mathematically bit-for-bit equivalent to running on the full store under `rules_only=True` and
     `novelty_mode='key_scope'` (where IG & FG only inspect records sharing `(key, scope)` identity),
     while avoiding O(N^2) `deepcopy` over 10k+ unrelated records during `full_stream` ingestion.
+    When `use_forget_gate=False` (ablation), InputGate still runs for novel keys while ForgetGate
+    reconciliation (`Replace`/`Refresh`/`Deactivate`) is bypassed.
     """
+    if not use_forget_gate:
+        novel_cands = [c for c in candidates if c.memory.identity not in shared_store._records]
+        if not novel_cands:
+            from types import SimpleNamespace
+            return SimpleNamespace(decisions=[], late_context={})
+        candidates = novel_cands
     local_store = MemoryStore()
     touched_ids = {c.memory.identity for c in candidates}
     for ident in touched_ids:
@@ -387,9 +420,15 @@ def _serialize_slm(ext: Extraction, turn_tools: Sequence[Tool], st: SlmExtractio
 
 
 def _deserialize_slm(
-    rec: Mapping[str, Any], *, tool_by_name: Mapping[str, Tool], ctx: Context, now: float
+    rec: Mapping[str, Any],
+    *,
+    tool_by_name: Mapping[str, Tool],
+    ctx: Context,
+    now: float,
+    flatten_scoped_keys: bool = False,
 ) -> tuple[Extraction, list[Tool], SlmExtractionStats]:
     cands: list[Candidate] = []
+    seen_flat: set[tuple[str, str]] = set()
     for raw in rec.get("candidates", []):
         lvl = raw.get("scope_level", "persistent")
         if lvl == "persistent":
@@ -398,8 +437,15 @@ def _deserialize_slm(
             scope = Scope(ctx.user, ctx.account, "session", ctx.session)
         else:
             scope = Scope(ctx.user, ctx.account, "task", ctx.task)
+        key_str = str(raw["key"])
+        if flatten_scoped_keys:
+            _, _, key_str = decode_scoped_key(key_str)
+            dedup_k = (key_str, lvl)
+            if dedup_k in seen_flat:
+                continue
+            seen_flat.add(dedup_k)
         mem = Memory(
-            key=raw["key"],
+            key=key_str,
             value=raw["value"],
             scope=scope,
             timestamp=now,
@@ -445,6 +491,17 @@ async def run_mem2act_v3_evaluation(
     checkpoint_every: int = 20,
     extraction_cache_jsonl: Path | None = None,
     on_checkpoint=None,
+    # Ablation switches (all default to full locked TriGate-SLM v3 behavior)
+    ablation_name: str = "full",
+    use_nli: bool = True,
+    use_forget_gate: bool = True,
+    use_scoped_keys: bool = True,
+    use_domain_routing: bool = True,
+    use_snippets: bool = True,
+    use_regex_codes: bool = True,
+    embed_dtype: str = "float16",
+    nli_other_thr: float = 0.35,
+    nli_hyp_thr: float = 0.50,
     # Offline unit test hooks & suite-level embedder reuse
     shared_embedder: CachedBatchEmbedder | None = None,
     embed_batch_fn=None,
@@ -559,6 +616,9 @@ async def run_mem2act_v3_evaluation(
         shortlister = ToolShortlister(tools, embedder, precompute_sync=False)
         await shortlister.abuild_index()
         embed_dim = int(shortlister.tool_matrix.shape[1]) if getattr(shortlister, "tool_matrix", None) is not None else 1024
+        np_embed_dtype = np.float32 if str(embed_dtype).lower() == "float32" else np.float16
+        embed_dtype_bytes = 4 if np_embed_dtype is np.float32 else 2
+        embed_dtype_label = "float32" if np_embed_dtype is np.float32 else "float16"
         extractor = TriGateSlmExtractor(
             shortlister,
             nli_fn=nli_fn,
@@ -568,9 +628,13 @@ async def run_mem2act_v3_evaluation(
             fused_fn=fused_fn,
             async_fused_fn=async_fused_fn,
             ingest_top_k=ingest_top_k,
-            scoped_keys=True,
+            scoped_keys=use_scoped_keys,
             allow_open_keys=True,
             default_scope_level="persistent",
+            use_nli=use_nli,
+            use_regex_codes=use_regex_codes,
+            nli_other_thr=nli_other_thr,
+            nli_hyp_thr=nli_hyp_thr,
         )
 
         clock_base = 1_800_000_000.0
@@ -669,7 +733,11 @@ async def run_mem2act_v3_evaluation(
                         batch_texts.append(str(rec["intent"]))
                     if rec.get("candidates"):
                         ext_p, ttools_p, _ = _deserialize_slm(
-                            rec, tool_by_name=tool_by_name, ctx=dummy_ctx, now=clock_base
+                            rec,
+                            tool_by_name=tool_by_name,
+                            ctx=dummy_ctx,
+                            now=clock_base,
+                            flatten_scoped_keys=not use_scoped_keys,
                         )
                         for c in ext_p.candidates:
                             batch_texts.append(c.memory.semantic_text)
@@ -733,7 +801,13 @@ async def run_mem2act_v3_evaluation(
                         clock += 1.0
                         total_user_turns_ingested += 1
                         if cached_turns is not None and c_idx < len(cached_turns):
-                            ext, ttools, st = _deserialize_slm(cached_turns[c_idx], tool_by_name=tool_by_name, ctx=ctx, now=clock)
+                            ext, ttools, st = _deserialize_slm(
+                                cached_turns[c_idx],
+                                tool_by_name=tool_by_name,
+                                ctx=ctx,
+                                now=clock,
+                                flatten_scoped_keys=not use_scoped_keys,
+                            )
                             c_idx += 1
                         else:
                             active_map = {m.key: m.value for m in shared_store._records.values() if m.active}
@@ -757,10 +831,28 @@ async def run_mem2act_v3_evaluation(
                             t_g = perf_counter()
                             if orig_cfg.rules_only and getattr(orig_cfg, "novelty_mode", "key_scope") == "key_scope":
                                 tr_w = _process_turn_scoped(
-                                    shared_store, embedder, policy, orig_cfg, ext.intent, ext.candidates, gtools, ctx, now=clock
+                                    shared_store,
+                                    embedder,
+                                    policy,
+                                    orig_cfg,
+                                    ext.intent,
+                                    ext.candidates,
+                                    gtools,
+                                    ctx,
+                                    now=clock,
+                                    use_forget_gate=use_forget_gate,
                                 )
                             else:
-                                tr_w = shared_engine.process(ext.intent, ext.candidates, gtools, ctx, now=clock)
+                                cands_eff = (
+                                    ext.candidates
+                                    if use_forget_gate
+                                    else [c for c in ext.candidates if c.memory.identity not in shared_store._records]
+                                )
+                                tr_w = (
+                                    shared_engine.process(ext.intent, cands_eff, gtools, ctx, now=clock)
+                                    if cands_eff
+                                    else type("_EmptyTurn", (), {"decisions": []})()
+                                )
                             g_ms = (perf_counter() - t_g) * 1000.0
                             _accumulate_decisions(tr_w.decisions, gate_counts)
                             _record_active_snippets(
@@ -791,7 +883,7 @@ async def run_mem2act_v3_evaluation(
             if shared_mem_snaps:
                 sem_texts = [m.semantic_text for m in shared_mem_snaps]
                 await _parallel_aprecompute(embedder, sem_texts, chunk_size=64, max_parallel=4)
-                shared_mem_matrix = np.asarray(await embedder.aembed_many(sem_texts), dtype=np.float16)
+                shared_mem_matrix = np.asarray(await embedder.aembed_many(sem_texts), dtype=np_embed_dtype)
                 embed_dim = int(shared_mem_matrix.shape[1])
             active_ids = {m.identity for m in shared_mem_snaps}
             shared_active_snippets = list(
@@ -803,10 +895,10 @@ async def run_mem2act_v3_evaluation(
             )
             if shared_active_snippets:
                 await _parallel_aprecompute(embedder, shared_active_snippets, chunk_size=64, max_parallel=4)
-                shared_snippet_matrix = np.asarray(await embedder.aembed_many(shared_active_snippets), dtype=np.float16)
+                shared_snippet_matrix = np.asarray(await embedder.aembed_many(shared_active_snippets), dtype=np_embed_dtype)
                 shared_snippet_bm25 = BM25Okapi([_tokenize(s) for s in shared_active_snippets])
             shared_mem_footprint = _measure_store_memory_bytes(
-                shared_store, shared_active_snippets, embed_dim=embed_dim, embed_dtype_bytes=2
+                shared_store, shared_active_snippets, embed_dim=embed_dim, embed_dtype_bytes=embed_dtype_bytes
             )
             print(
                 f"[v3 full_stream] {shared_mem_footprint['active_records']}/{shared_mem_footprint['total_records']} "
@@ -888,7 +980,11 @@ async def run_mem2act_v3_evaluation(
                             loc_turns += 1
                             if cached_turns is not None and c_idx < len(cached_turns):
                                 ext, ttools, st = _deserialize_slm(
-                                    cached_turns[c_idx], tool_by_name=tool_by_name, ctx=ctx, now=clock
+                                    cached_turns[c_idx],
+                                    tool_by_name=tool_by_name,
+                                    ctx=ctx,
+                                    now=clock,
+                                    flatten_scoped_keys=not use_scoped_keys,
                                 )
                                 c_idx += 1
                             else:
@@ -901,22 +997,30 @@ async def run_mem2act_v3_evaluation(
                             loc_gl.append(st.gliner_ms)
                             loc_nli.append(st.nli_ms + st.bind_ms)
                             if ext.candidates or not gate_cfg.rules_only:
-                                gtools = project_tools_for_scoped_candidates_v3(
-                                    ttools, ext.candidates, tools, field_index=field_index
+                                cands_m = (
+                                    ext.candidates
+                                    if use_forget_gate
+                                    else [c for c in ext.candidates if c.memory.identity not in engine.store._records]
                                 )
-                                await embedder.aprecompute(
-                                    [ext.intent]
-                                    + [c.memory.semantic_text for c in ext.candidates]
-                                    + [gt.semantic_text for gt in gtools]
-                                    + [gf.semantic_text for gt in gtools for gf in gt.all_fields]
-                                )
-                                t_g = perf_counter()
-                                tr_w = engine.process(ext.intent, ext.candidates, gtools, ctx, now=clock)
-                                g_ms = (perf_counter() - t_g) * 1000.0
-                                _accumulate_decisions(tr_w.decisions, loc_gc)
-                                _record_active_snippets(
-                                    engine, ext.candidates, st.source_snippet or content[:400], local_snips
-                                )
+                                if cands_m or not gate_cfg.rules_only:
+                                    gtools = project_tools_for_scoped_candidates_v3(
+                                        ttools, cands_m, tools, field_index=field_index
+                                    )
+                                    await embedder.aprecompute(
+                                        [ext.intent]
+                                        + [c.memory.semantic_text for c in cands_m]
+                                        + [gt.semantic_text for gt in gtools]
+                                        + [gf.semantic_text for gt in gtools for gf in gt.all_fields]
+                                    )
+                                    t_g = perf_counter()
+                                    tr_w = engine.process(ext.intent, cands_m, gtools, ctx, now=clock)
+                                    g_ms = (perf_counter() - t_g) * 1000.0
+                                    _accumulate_decisions(tr_w.decisions, loc_gc)
+                                    _record_active_snippets(
+                                        engine, cands_m, st.source_snippet or content[:400], local_snips
+                                    )
+                                else:
+                                    g_ms = 0.0
                             else:
                                 g_ms = 0.0
                             loc_gate.append(g_ms)
@@ -946,7 +1050,13 @@ async def run_mem2act_v3_evaluation(
                         if eval_scope == "full_stream"
                         else [m.key for m in engine.store.snapshot(query_ctx, policy) if m.active]
                     )
-                    q_tools, q_sl_ms = await shortlister.ashortlist(query, top_k=top_k_tools, active_memory_keys=active_keys)
+                    if use_domain_routing:
+                        q_tools, q_sl_ms = await shortlister.ashortlist(query, top_k=top_k_tools, active_memory_keys=active_keys)
+                    else:
+                        q_vec_pre = np.asarray((await embedder.aembed_many([query]))[0], dtype=np.float32)
+                        q_tools, q_sl_ms = _shortlist_no_domain_routing(
+                            shortlister, query, q_vec_pre, top_k=top_k_tools, active_memory_keys=active_keys
+                        )
                     shortlist_hit = int(any(t.name == gold_tool_name for t in q_tools))
                 loc_sl.append(q_sl_ms)
 
@@ -1006,7 +1116,7 @@ async def run_mem2act_v3_evaluation(
                         _rank_hybrid_snippets(
                             query, q_vec, shared_active_snippets, shared_snippet_matrix.astype(np.float32), bm25=shared_snippet_bm25, top_k=6
                         )
-                        if shared_snippet_matrix is not None and shared_active_snippets
+                        if (use_snippets and shared_snippet_matrix is not None and shared_active_snippets)
                         else []
                     )
                     mem_context = {
@@ -1033,7 +1143,7 @@ async def run_mem2act_v3_evaluation(
                     active_kv: dict[str, Any] = {}
                     if len(active_snaps) > 40:
                         m_vecs = np.asarray(
-                            await embedder.aembed_many([m.semantic_text for m in active_snaps]), dtype=np.float16
+                            await embedder.aembed_many([m.semantic_text for m in active_snaps]), dtype=np_embed_dtype
                         )
                         sims_m = m_vecs.astype(np.float32) @ q_vec
                         for idx_m in np.argsort(-sims_m)[:40].tolist():
@@ -1043,16 +1153,18 @@ async def run_mem2act_v3_evaluation(
                     active_ids = {m.identity for m in active_snaps}
                     cand_snips = list(dict.fromkeys(local_snips[mid] for mid in active_ids if mid in local_snips and local_snips[mid]))
                     top_snips = []
-                    if cand_snips:
+                    if use_snippets and cand_snips:
                         await embedder.aprecompute(cand_snips)
-                        s_vecs = np.asarray(await embedder.aembed_many(cand_snips), dtype=np.float16)
+                        s_vecs = np.asarray(await embedder.aembed_many(cand_snips), dtype=np_embed_dtype)
                         top_snips = _rank_hybrid_snippets(query, q_vec, cand_snips, s_vecs.astype(np.float32), top_k=6)
                     mem_context = {
                         "tool_hints": merged_hints,
                         "validated_memory_kv": active_kv,
                         "validated_source_snippets": top_snips,
                     }
-                    task_footprint = _measure_store_memory_bytes(store, cand_snips, embed_dim=embed_dim, embed_dtype_bytes=2)
+                    task_footprint = _measure_store_memory_bytes(
+                        store, cand_snips, embed_dim=embed_dim, embed_dtype_bytes=embed_dtype_bytes
+                    )
                 ret_ms = (perf_counter() - t_ret) * 1000.0
                 retrieval_ms = q_sl_ms + ret_ms
                 loc_gate.append(ret_ms)
@@ -1283,7 +1395,8 @@ async def run_mem2act_v3_evaluation(
         "execution_env": execution_env,
         "dataset_split": dataset_dir.name,
         "eval_scope": reported_scope,
-        "arm": "trigate_slm_v3",
+        "arm": "trigate_slm_v3" if ablation_name == "full" else f"trigate_slm_v3_ablation_{ablation_name}",
+        "ablation": ablation_name,
         "gate_mode": gate_mode,
         "store_backend": "memory",
         "system1_model": "DeBERTa-v3-NLI+GLiNER+BGE-M3 (0-LLM)",
@@ -1334,7 +1447,7 @@ async def run_mem2act_v3_evaluation(
         "avg_tokens_per_task": round(tot_llm_tokens / n_tasks, 2) if n_tasks else 0.0,
         # Stored memory size (bytes, including fp16 embeddings + metadata) & active records
         "embed_dim": embed_dim,
-        "embed_dtype": "float16",
+        "embed_dtype": embed_dtype_label,
         "postgres_kv_rows": final_kv_rows,
         "total_memory_records": final_footprint["total_records"],
         "active_memory_records": final_footprint["active_records"],

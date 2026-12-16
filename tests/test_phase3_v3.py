@@ -394,6 +394,105 @@ class TriGateSlmV3Tests(unittest.TestCase):
 
         asyncio.run(_run())
 
+    def test_v3_ablation_switches_nli_regex_scoping_forget_gate_and_fp32(self):
+        """Verify every ablation switch cleanly alters only its target mechanism without crashing."""
+        import numpy as np
+        from phase3_v3.eval_mem2act_v3 import _deserialize_slm, _shortlist_no_domain_routing
+
+        flight_tool = Tool.from_mcp(
+            {
+                "name": "book_flight",
+                "description": "Book flight to destination in cabin class",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "destination": {"type": "string", "description": "Destination city"},
+                        "cabin_class": {"type": "string", "enum": ["economy", "business", "first"]},
+                    },
+                    "required": ["destination", "cabin_class"],
+                },
+            }
+        )
+
+        def _gl(text: str, labels: list[str], thr: float) -> dict:
+            spans = []
+            for city in ("Rome", "Tokyo", "Paris"):
+                if city in text:
+                    spans.append({"text": city, "label": "city", "score": 0.92})
+            return {"spans": spans}
+
+        embedder = CachedBatchEmbedder(_det_embed)
+        tools = [flight_tool]
+        shortlister = ToolShortlister(tools, embedder)
+
+        # 1. - DeBERTa-NLI allows third-party distractor clause through (proving NLI is causal)
+        ext_no_nli = TriGateSlmExtractor(
+            shortlister,
+            gliner_fn=_gl,
+            use_nli=False,
+            scoped_keys=False,
+            allow_open_keys=False,
+            default_scope_level="task",
+        )
+        e_dist, _, st_dist = ext_no_nli.extract_turn(
+            "My colleague Jordan is flying to Rome in business class.", [], CTX, now=NOW
+        )
+        self.assertEqual(st_dist.nli_calls, 0)
+        self.assertGreater(len(e_dist.candidates), 0)
+
+        # 2. - Regex ID/Code Extractor drops hex address / ticker list
+        ext_no_rx = TriGateSlmExtractor(
+            shortlister,
+            nli_fn=_mock_nli,
+            gliner_fn=lambda text, labels, thr: {"spans": []},
+            use_regex_codes=False,
+            scoped_keys=True,
+            allow_open_keys=True,
+            default_scope_level="persistent",
+        )
+        e_rx, _, _ = ext_no_rx.extract_turn(
+            "My wallet is 0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE and tickers TSLA,AAPL.", [], CTX, now=NOW
+        )
+        vals_no_rx = [str(c.memory.value) for c in e_rx.candidates]
+        self.assertNotIn("0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE", vals_no_rx)
+        self.assertNotIn("TSLA,AAPL", vals_no_rx)
+
+        # 3. - 2-Level Scoping flattens cached scoped keys cleanly on deserialization
+        raw_rec = {
+            "intent": "test",
+            "tool_names": ["book_flight"],
+            "candidates": [
+                {"key": "travel::self::destination", "value": "Tokyo", "scope_level": "persistent", "confidence": 0.9, "source": "user", "evidence": "new", "durable_intent": True},
+                {"key": "travel::trip2::destination", "value": "Paris", "scope_level": "persistent", "confidence": 0.9, "source": "user", "evidence": "new", "durable_intent": True},
+            ],
+            "source_snippet": "Flying to Tokyo.",
+            "stats": {},
+        }
+        e_flat, _, _ = _deserialize_slm(raw_rec, tool_by_name={"book_flight": tools[0]}, ctx=CTX, now=NOW, flatten_scoped_keys=True)
+        self.assertEqual(len(e_flat.candidates), 1)
+        self.assertEqual(e_flat.candidates[0].memory.key, "destination")
+
+        # 4. - Domain Routing helper returns valid tools without 12-domain partition
+        q_vec = np.asarray(embedder("book flight to Tokyo"), dtype=np.float32)
+        sl_tools, _ = _shortlist_no_domain_routing(shortlister, "book flight to Tokyo", q_vec, top_k=1)
+        self.assertEqual(len(sl_tools), 1)
+        self.assertEqual(sl_tools[0].name, "book_flight")
+
+        # 5. NLI threshold sensitivity parameter changes rejection boundary cleanly
+        ext_loose = TriGateSlmExtractor(
+            shortlister,
+            nli_fn=lambda p, h: {"entailment_scores": [[0.4, 0.40, 0.1, 0.0, 0.0] for _ in p]},
+            gliner_fn=_gl,
+            nli_other_thr=0.55,
+            nli_hyp_thr=0.70,
+            scoped_keys=False,
+            allow_open_keys=False,
+            default_scope_level="task",
+        )
+        e_loose, _, st_loose = ext_loose.extract_turn("Book a flight to Rome.", [], CTX, now=NOW)
+        self.assertEqual(st_loose.clauses_dropped_nli, 0)
+        self.assertGreater(len(e_loose.candidates), 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

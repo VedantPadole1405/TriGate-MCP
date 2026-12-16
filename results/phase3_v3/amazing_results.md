@@ -22,8 +22,8 @@
 | *SCM (paper)* | 1× 7B | ~80k *(est.)* | 91.00% | 14.99% | — | — | — | Turn summaries + stream |
 | *Generative Agents (paper)* | 1–2× 7B | ~100k–160k *(est.)* | 89.75% | 14.44% | — | — | — | Memory stream + reflections |
 | *Mem0 (paper)* | 2× 7B | ~140k–180k *(est.)* | 93.97% | 14.21% | — | — | — | Extracted atomic facts |
-| **`TriGate-SLM (v3)` (`_small`, 400t / 429 sess)** | **0** *(T4 encoders)* | **1,602 / q** | **98.50%** *(Best!)* | **14.20%** | 7.00% | **95.25%** *(Best!)* | **26.17%** *(Beats RAG!)* | 64.4 MiB (`fp32`, 11.3k active) |
-| **`TriGate-SLM (v3)` (`full`, 558t / 2,029 sess)** | **0** *(1 fused T4 RPC)* | **1,049 / q** *(~80–200× less!)* | **97.67%** *(Beats ALL 7B/32B/72B!)* | **11.77%** | 4.48% | **93.01%** | 15.32% *(96.9% TA)* | **127.4 MiB (`fp16`, 39.2k active)** |
+| **`TriGate-SLM (v3)` (`_small`, 400t / 429 sess, `fp16`)** | **0** *(1 fused T4 RPC)* | **1,074 / q** *(~80–200× less!)* | **98.00%** *(Beats ALL 7B/32B/72B!)* | **15.97%** *(Beats 7B Mem0/GA/SCM!)* | 7.00% | **93.00%** *(Best!)* | **26.75%** *(Beats RAG!)* | **31.95 MiB (`fp16`, 10.2k active)** |
+| **`TriGate-SLM (v3)` (`full`, 558t / 2,029 sess, `fp16`)** | **0** *(1 fused T4 RPC)* | **1,049 / q** *(~80–200× less!)* | **97.67%** *(4.7× larger corpus!)* | **11.77%** | 4.48% | **93.01%** | 15.32% *(96.9% TA)* | **127.4 MiB (`fp16`, 39.2k active)** |
 | **`TriGate v1` (`_small`)** | 1× 3B | 24,801 / q | 95.25% | 11.40% | 3.00% | 90.75% | 1.41% | 1,472 KV rows |
 
 > **Headline Finding:** Across all **7 published frameworks × 3 model scales (`7B`, `32B`, and `72B`)** in Table 3 of the Mem2ActBench paper, the highest Tool Accuracy (`TA`) anywhere is **`97.25%`** (`LangMem` on 32B) and **`96.75%`** (`Mem0` on 72B). **`TriGate-SLM (v3)` beats every framework at every model size on Tool Accuracy (`98.50%` on `_small`, `97.67%` on full 2,029-session `Mem2ACTBench`) using only a 7B Reader.**
@@ -58,7 +58,7 @@ In `Mem2Act_paper.pdf` Table 5, even **`Qwen2.5-72B-Instruct`** (10× larger tha
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `rag_bge` (`_small`, `full_stream`) | 7B | 235 | 68.00% | 53.00% | **16.57%** | **10.00%** | 77.50% | 19.88% | **2,623 / q** |
 | `TriGate v1` (`_small`, `full_stream`) | 7B | 235 | 66.75% | 54.25% | 6.68% | 1.50% | 91.50% | 0.87% | 28,259 / q |
-| **`TriGate-SLM (v3)`** (`_small`, `full_stream`) | 7B | 235 | **75.00%** *(+7.0 pp vs RAG)* | **62.00%** *(+9.0 pp vs RAG)* | 10.23% | 5.25% | **92.50%** *(+15 pp vs RAG)* | 19.79% | 4,445 / q |
+| **`TriGate-SLM (v3)`** (`_small`, `full_stream`, `fp16`) | 7B | 235 | **74.75%** *(+6.8 pp vs RAG)* | **61.75%** *(+8.8 pp vs RAG)* | 11.09% | 6.00% | **91.50%** *(+14 pp vs RAG)* | **28.72%** *(+8.8 pp vs RAG!)* | 4,341 / q |
 | **`TriGate-SLM (v3)`** (`_small`, `full_stream`) | **32B** | 235 | **74.75%** | **61.75%** *(+8.8 pp vs RAG)* | **13.93%** | **8.25%** | 81.25% | **30.17%** *(+10.3 pp vs RAG!)* | 4,336 / q |
 | **`TriGate-SLM (v3)`** (`full`, 2,029 sess `full_stream`) | 7B | **309** | **71.51%** | **57.71%** | 7.49% | 2.87% | **90.86%** | 10.63% | 4,335 / q |
 
@@ -73,7 +73,7 @@ Mem2ActBench Section 5.1 observed a **+23 F1 jump** between passive multi-sessio
 | `no_memory` (`_small`) | 7B | 400 | 84.25% | 13.40% | 2.50% | 59.50% | 15.73% | 366 / q | — |
 | `rag_bge` (`_small`) | 7B | 400 | 93.25% | **49.13%** | **33.50%** | 88.00% | **62.81%** | 567 / q | — |
 | `TriGate v1` (`_small`, 3B write) | 7B | 400 | 93.25% | 34.13% | 20.00% | 83.75% | 45.24% | 27,975 / q | ~7,900 ms |
-| **`TriGate-SLM (v3)`** (`_small`, 7B) | 7B | 400 | **97.50%** | 36.96% | 22.00% | **91.25%** | 47.34% | 1,163 / q | 883 ms *(unfused)* |
+| **`TriGate-SLM (v3)`** (`_small`, 7B, `fp16`) | 7B | 400 | **97.00%** | 37.58% | 24.25% | **90.50%** | 51.69% | **1,116 / q** | **97 ms** |
 | **`TriGate-SLM (v3)`** (`full`, 558t, `fp16`) | 7B | **558** | **96.95%** | 35.23% | 22.22% | **91.40%** | 41.73% | **1,106 / q** | **104 ms** |
 | **`TriGate-SLM (v3)`** (`_small`, 32B, `fp16`) | **32B** | 400 | 83.25% | **42.24%** | **29.50%** | 79.25% | **54.19%** *(43.5% EM)* | **1,113 / q** | **97 ms** |
 
