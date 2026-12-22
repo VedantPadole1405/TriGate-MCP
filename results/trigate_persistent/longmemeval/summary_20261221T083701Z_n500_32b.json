@@ -1,0 +1,90 @@
+{
+  "run_id": "20261221T083701Z",
+  "dataset": "longmemeval_s_cleaned",
+  "reader_and_judge_model": "Qwen/Qwen2.5-32B-Instruct",
+  "candidate_k": 24,
+  "final_top_k": 10,
+  "wall_time_sec": 1540.4,
+  "trigate_persistent": {
+    "arm": "trigate_persistent",
+    "total_questions": 500,
+    "overall_accuracy": 0.65,
+    "task_averaged_accuracy": 0.6481,
+    "abstention_accuracy": 0.8,
+    "abstention_count": 30,
+    "non_abstention_accuracy": 0.6404,
+    "by_category": {
+      "knowledge-update": {
+        "count": 78,
+        "accuracy": 0.8462
+      },
+      "multi-session": {
+        "count": 133,
+        "accuracy": 0.5414
+      },
+      "single-session-assistant": {
+        "count": 56,
+        "accuracy": 0.6429
+      },
+      "single-session-preference": {
+        "count": 30,
+        "accuracy": 0.4
+      },
+      "single-session-user": {
+        "count": 70,
+        "accuracy": 0.8714
+      },
+      "temporal-reasoning": {
+        "count": 133,
+        "accuracy": 0.5865
+      }
+    },
+    "session_recall_at_3": 0.7437,
+    "session_recall_at_5": 0.8359,
+    "session_recall_at_10": 0.942,
+    "write_llm_tokens": 0,
+    "mean_query_prompt_tokens": 3004.3,
+    "mean_retrieval_ms": 54.1
+  },
+  "rag_bge": {
+    "arm": "rag_bge",
+    "total_questions": 500,
+    "overall_accuracy": 0.682,
+    "task_averaged_accuracy": 0.6712,
+    "abstention_accuracy": 0.9,
+    "abstention_count": 30,
+    "non_abstention_accuracy": 0.6681,
+    "by_category": {
+      "knowledge-update": {
+        "count": 78,
+        "accuracy": 0.8077
+      },
+      "multi-session": {
+        "count": 133,
+        "accuracy": 0.609
+      },
+      "single-session-assistant": {
+        "count": 56,
+        "accuracy": 0.7679
+      },
+      "single-session-preference": {
+        "count": 30,
+        "accuracy": 0.3333
+      },
+      "single-session-user": {
+        "count": 70,
+        "accuracy": 0.9
+      },
+      "temporal-reasoning": {
+        "count": 133,
+        "accuracy": 0.609
+      }
+    },
+    "session_recall_at_3": 0.804,
+    "session_recall_at_5": 0.8939,
+    "session_recall_at_10": 0.9631,
+    "write_llm_tokens": 0,
+    "mean_query_prompt_tokens": 2819.0,
+    "mean_retrieval_ms": 18.4
+  }
+}

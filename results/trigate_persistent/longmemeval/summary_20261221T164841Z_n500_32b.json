@@ -1,0 +1,50 @@
+{
+  "run_id": "20261221T164841Z",
+  "dataset": "longmemeval_s_cleaned",
+  "reader_and_judge_model": "Qwen/Qwen2.5-32B-Instruct",
+  "candidate_k": 24,
+  "final_top_k": 10,
+  "wall_time_sec": 826.1,
+  "trigate_persistent": {
+    "arm": "trigate_persistent",
+    "total_questions": 500,
+    "overall_accuracy": 0.668,
+    "task_averaged_accuracy": 0.6684,
+    "abstention_accuracy": 0.8333,
+    "abstention_count": 30,
+    "non_abstention_accuracy": 0.6574,
+    "by_category": {
+      "knowledge-update": {
+        "count": 78,
+        "accuracy": 0.8077
+      },
+      "multi-session": {
+        "count": 133,
+        "accuracy": 0.5564
+      },
+      "single-session-assistant": {
+        "count": 56,
+        "accuracy": 0.7857
+      },
+      "single-session-preference": {
+        "count": 30,
+        "accuracy": 0.3667
+      },
+      "single-session-user": {
+        "count": 70,
+        "accuracy": 0.9
+      },
+      "temporal-reasoning": {
+        "count": 133,
+        "accuracy": 0.594
+      }
+    },
+    "session_recall_at_3": 0.8391,
+    "session_recall_at_5": 0.9136,
+    "session_recall_at_10": 0.9665,
+    "write_llm_tokens": 0,
+    "mean_query_prompt_tokens": 3048.8,
+    "mean_retrieval_ms": 38.4
+  },
+  "rag_bge": null
+}

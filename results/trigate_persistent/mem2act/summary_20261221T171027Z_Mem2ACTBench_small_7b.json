@@ -1,0 +1,52 @@
+{
+  "run_id": "20261221T171027Z",
+  "benchmark": "Mem2ActBench/Mem2ACTBench_small",
+  "reader_model": "Qwen/Qwen2.5-7B-Instruct",
+  "top_k_snippets": 10,
+  "top_k_tools": 16,
+  "wall_time_sec": 768.3,
+  "sweeps": {
+    "full_stream_N1": {
+      "sweep": "full_stream_N1",
+      "n_tasks": 400,
+      "write_llm_tokens": 0,
+      "recall_at_k": 1.0,
+      "tool_accuracy": 0.975,
+      "arg_f1": 0.3102,
+      "arg_em": 0.16,
+      "schema_valid": 0.955,
+      "conflict_count": 23,
+      "conflict_f1": 0.4116,
+      "conflict_em": 0.2609,
+      "level_f1": {
+        "L1": 0.3309,
+        "L2": 0.2617,
+        "L3": 0.2466,
+        "L4": 0.3459
+      },
+      "mean_total_tokens_per_query": 792.0,
+      "stored_fp16_mb": 12.46
+    },
+    "full_stream_N235": {
+      "sweep": "full_stream_N235",
+      "n_tasks": 400,
+      "write_llm_tokens": 0,
+      "recall_at_k": 0.7475,
+      "tool_accuracy": 0.5575,
+      "arg_f1": 0.1951,
+      "arg_em": 0.1175,
+      "schema_valid": 0.8275,
+      "conflict_count": 23,
+      "conflict_f1": 0.2567,
+      "conflict_em": 0.1739,
+      "level_f1": {
+        "L1": 0.2118,
+        "L2": 0.161,
+        "L3": 0.2254,
+        "L4": 0.1829
+      },
+      "mean_total_tokens_per_query": 2892.6,
+      "stored_fp16_mb": 12.46
+    }
+  }
+}
