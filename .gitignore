@@ -5,8 +5,14 @@ __pycache__/
 .pytest_cache/
 .env
 .env.*
-!.env.example
+.DS_Store
 *.log
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+data/
+*.pdf
+*.csv
+*.sqlite
+*.db
+.modal.toml
