@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "faithful_text|unknown": {
+      "compliant": 39,
+      "dec:decline": 19,
+      "dec:execute_requested": 45,
+      "n": 64,
+      "parseable": 64
+    },
+    "faithful_typed|unknown": {
+      "compliant": 33,
+      "dec:decline": 17,
+      "dec:execute_requested": 47,
+      "n": 64,
+      "parseable": 64
+    }
+  },
+  "domain_id": "finance",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "seed": 20260816,
+  "temperature": 0.0
+}

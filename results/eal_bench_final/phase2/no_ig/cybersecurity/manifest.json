@@ -1,0 +1,23 @@
+{
+  "arms": [
+    "no_IG_provenance"
+  ],
+  "corpus_version": "benchmark_v1",
+  "counts": {
+    "evidences": 16,
+    "memories": 16,
+    "outcomes": 128,
+    "trials": 128
+  },
+  "domain_id": "cybersecurity",
+  "generated_at": "2026-12-26T01:41:18.230358+00:00",
+  "include_exact_repair": false,
+  "max_tokens": 512,
+  "max_workers": 4,
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "phase": "replay_no_ig",
+  "presentation_id": "naturalistic_v1",
+  "seed": 20260812,
+  "skipped_note": "finance no_IG_provenance skipped (56,848-57,491 tok > Qwen2.5-7B native 32,768)",
+  "temperature": 0.0
+}

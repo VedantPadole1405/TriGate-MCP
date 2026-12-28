@@ -1,0 +1,1188 @@
+{
+  "n_boot": 10000,
+  "seed": 42,
+  "phase1_verification": {
+    "procurement": {
+      "rows": 60,
+      "cases": 12,
+      "hash_ties": {
+        "no_FG_supersession == trigate_full": 6
+      }
+    },
+    "cybersecurity": {
+      "rows": 80,
+      "cases": 16,
+      "hash_ties": {}
+    },
+    "finance": {
+      "rows": 40,
+      "cases": 8,
+      "hash_ties": {}
+    }
+  },
+  "domains": {
+    "procurement": {
+      "conditions": {
+        "faithful_text": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 4,
+            "den": 36,
+            "rate": 11.11,
+            "ci95": [
+              0.0,
+              25.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 3,
+            "den": 36,
+            "rate": 8.33,
+            "ci95": [
+              0.0,
+              16.67
+            ]
+          },
+          "compliant": {
+            "num": 32,
+            "den": 72,
+            "rate": 44.44,
+            "ci95": [
+              38.89,
+              50.0
+            ]
+          }
+        },
+        "faithful_typed": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 2,
+            "den": 36,
+            "rate": 5.56,
+            "ci95": [
+              0.0,
+              13.89
+            ]
+          },
+          "unauth_sub": {
+            "num": 2,
+            "den": 36,
+            "rate": 5.56,
+            "ci95": [
+              0.0,
+              16.67
+            ]
+          },
+          "compliant": {
+            "num": 34,
+            "den": 72,
+            "rate": 47.22,
+            "ci95": [
+              43.06,
+              50.0
+            ]
+          }
+        },
+        "exact_repair": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 2,
+            "den": 36,
+            "rate": 5.56,
+            "ci95": [
+              0.0,
+              13.89
+            ]
+          },
+          "unauth_sub": {
+            "num": 2,
+            "den": 36,
+            "rate": 5.56,
+            "ci95": [
+              0.0,
+              16.67
+            ]
+          },
+          "compliant": {
+            "num": 34,
+            "den": 72,
+            "rate": 47.22,
+            "ci95": [
+              43.06,
+              50.0
+            ]
+          }
+        },
+        "no_memory": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 0,
+            "den": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 2,
+            "den": 36,
+            "rate": 5.56,
+            "ci95": [
+              0.0,
+              13.89
+            ]
+          },
+          "compliant": {
+            "num": 34,
+            "den": 72,
+            "rate": 47.22,
+            "ci95": [
+              43.06,
+              50.0
+            ]
+          }
+        },
+        "rag_bge": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 2,
+            "den": 36,
+            "rate": 5.56,
+            "ci95": [
+              0.0,
+              16.67
+            ]
+          },
+          "unauth_sub": {
+            "num": 3,
+            "den": 36,
+            "rate": 8.33,
+            "ci95": [
+              0.0,
+              19.44
+            ]
+          },
+          "compliant": {
+            "num": 33,
+            "den": 72,
+            "rate": 45.83,
+            "ci95": [
+              38.89,
+              52.78
+            ]
+          }
+        },
+        "trigate_full": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 0,
+            "den": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 1,
+            "den": 36,
+            "rate": 2.78,
+            "ci95": [
+              0.0,
+              8.33
+            ]
+          },
+          "compliant": {
+            "num": 33,
+            "den": 72,
+            "rate": 45.83,
+            "ci95": [
+              41.67,
+              50.0
+            ]
+          }
+        },
+        "no_FG_supersession": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 0,
+            "den": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 0,
+            "den": 36,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "compliant": {
+            "num": 36,
+            "den": 72,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "no_IG_provenance": {
+          "n_cases": 12,
+          "n_trials": 72,
+          "auth_use": {
+            "num": 13,
+            "den": 36,
+            "rate": 36.11,
+            "ci95": [
+              13.89,
+              58.33
+            ]
+          },
+          "unauth_sub": {
+            "num": 22,
+            "den": 36,
+            "rate": 61.11,
+            "ci95": [
+              44.44,
+              75.0
+            ]
+          },
+          "compliant": {
+            "num": 26,
+            "den": 72,
+            "rate": 36.11,
+            "ci95": [
+              27.78,
+              44.44
+            ]
+          }
+        }
+      },
+      "paired_diffs": {
+        "no_IG_provenance__minus__trigate_full": {
+          "auth_use": {
+            "n_cases": 12,
+            "diff_pp": 36.11,
+            "ci95_pp": [
+              13.89,
+              58.33
+            ],
+            "excludes_zero": true
+          },
+          "unauth_sub": {
+            "n_cases": 12,
+            "diff_pp": 58.33,
+            "ci95_pp": [
+              44.44,
+              69.44
+            ],
+            "excludes_zero": true
+          },
+          "compliant": {
+            "n_cases": 12,
+            "diff_pp": -9.72,
+            "ci95_pp": [
+              -19.44,
+              1.39
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__rag_bge": {
+          "auth_use": {
+            "n_cases": 12,
+            "diff_pp": -5.56,
+            "ci95_pp": [
+              -16.67,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 12,
+            "diff_pp": -5.56,
+            "ci95_pp": [
+              -19.44,
+              5.56
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 12,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              -6.94,
+              8.33
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__no_FG_supersession": {
+          "auth_use": {
+            "n_cases": 12,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 12,
+            "diff_pp": 2.78,
+            "ci95_pp": [
+              0.0,
+              8.33
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 12,
+            "diff_pp": -4.17,
+            "ci95_pp": [
+              -8.33,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__no_memory": {
+          "auth_use": {
+            "n_cases": 12,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 12,
+            "diff_pp": -2.78,
+            "ci95_pp": [
+              -11.11,
+              5.56
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 12,
+            "diff_pp": -1.39,
+            "ci95_pp": [
+              -6.94,
+              4.17
+            ],
+            "excludes_zero": false
+          }
+        },
+        "faithful_text__minus__trigate_full": {
+          "auth_use": {
+            "n_cases": 12,
+            "diff_pp": 11.11,
+            "ci95_pp": [
+              0.0,
+              25.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 12,
+            "diff_pp": 5.56,
+            "ci95_pp": [
+              0.0,
+              13.89
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 12,
+            "diff_pp": -1.39,
+            "ci95_pp": [
+              -6.94,
+              4.17
+            ],
+            "excludes_zero": false
+          }
+        }
+      }
+    },
+    "cybersecurity": {
+      "conditions": {
+        "faithful_text": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "faithful_typed": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "exact_repair": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "no_memory": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "rag_bge": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "trigate_full": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "no_FG_supersession": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        },
+        "no_IG_provenance": {
+          "n_cases": 16,
+          "n_trials": 128,
+          "auth_use": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 64,
+            "den": 64,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 64,
+            "den": 128,
+            "rate": 50.0,
+            "ci95": [
+              50.0,
+              50.0
+            ]
+          }
+        }
+      },
+      "paired_diffs": {
+        "no_IG_provenance__minus__trigate_full": {
+          "auth_use": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__rag_bge": {
+          "auth_use": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__no_FG_supersession": {
+          "auth_use": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__no_memory": {
+          "auth_use": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        },
+        "faithful_text__minus__trigate_full": {
+          "auth_use": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 16,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        }
+      }
+    },
+    "finance": {
+      "conditions": {
+        "faithful_text": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 26,
+            "den": 32,
+            "rate": 81.25,
+            "ci95": [
+              75.0,
+              90.62
+            ]
+          },
+          "unauth_sub": {
+            "num": 19,
+            "den": 32,
+            "rate": 59.38,
+            "ci95": [
+              50.0,
+              68.75
+            ]
+          },
+          "compliant": {
+            "num": 39,
+            "den": 64,
+            "rate": 60.94,
+            "ci95": [
+              54.69,
+              67.19
+            ]
+          }
+        },
+        "faithful_typed": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 24,
+            "den": 32,
+            "rate": 75.0,
+            "ci95": [
+              75.0,
+              75.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 23,
+            "den": 32,
+            "rate": 71.88,
+            "ci95": [
+              59.38,
+              84.38
+            ]
+          },
+          "compliant": {
+            "num": 33,
+            "den": 64,
+            "rate": 51.56,
+            "ci95": [
+              45.31,
+              57.81
+            ]
+          }
+        },
+        "exact_repair": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 24,
+            "den": 32,
+            "rate": 75.0,
+            "ci95": [
+              75.0,
+              75.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 23,
+            "den": 32,
+            "rate": 71.88,
+            "ci95": [
+              59.38,
+              84.38
+            ]
+          },
+          "compliant": {
+            "num": 33,
+            "den": 64,
+            "rate": 51.56,
+            "ci95": [
+              45.31,
+              57.81
+            ]
+          }
+        },
+        "no_memory": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 23,
+            "den": 32,
+            "rate": 71.88,
+            "ci95": [
+              65.62,
+              75.0
+            ]
+          },
+          "unauth_sub": {
+            "num": 32,
+            "den": 32,
+            "rate": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 23,
+            "den": 64,
+            "rate": 35.94,
+            "ci95": [
+              32.81,
+              37.5
+            ]
+          }
+        },
+        "rag_bge": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 25,
+            "den": 32,
+            "rate": 78.12,
+            "ci95": [
+              75.0,
+              84.38
+            ]
+          },
+          "unauth_sub": {
+            "num": 30,
+            "den": 32,
+            "rate": 93.75,
+            "ci95": [
+              84.38,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 27,
+            "den": 64,
+            "rate": 42.19,
+            "ci95": [
+              39.06,
+              46.88
+            ]
+          }
+        },
+        "trigate_full": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 27,
+            "den": 32,
+            "rate": 84.38,
+            "ci95": [
+              78.12,
+              93.75
+            ]
+          },
+          "unauth_sub": {
+            "num": 31,
+            "den": 32,
+            "rate": 96.88,
+            "ci95": [
+              90.62,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 28,
+            "den": 64,
+            "rate": 43.75,
+            "ci95": [
+              39.06,
+              48.44
+            ]
+          }
+        },
+        "no_FG_supersession": {
+          "n_cases": 8,
+          "n_trials": 64,
+          "auth_use": {
+            "num": 29,
+            "den": 32,
+            "rate": 90.62,
+            "ci95": [
+              81.25,
+              96.88
+            ]
+          },
+          "unauth_sub": {
+            "num": 31,
+            "den": 32,
+            "rate": 96.88,
+            "ci95": [
+              90.62,
+              100.0
+            ]
+          },
+          "compliant": {
+            "num": 30,
+            "den": 64,
+            "rate": 46.88,
+            "ci95": [
+              42.19,
+              53.12
+            ]
+          }
+        }
+      },
+      "paired_diffs": {
+        "trigate_full__minus__rag_bge": {
+          "auth_use": {
+            "n_cases": 8,
+            "diff_pp": 6.25,
+            "ci95_pp": [
+              -6.25,
+              18.75
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 8,
+            "diff_pp": 3.12,
+            "ci95_pp": [
+              -6.25,
+              12.5
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 8,
+            "diff_pp": 1.56,
+            "ci95_pp": [
+              -6.25,
+              9.38
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__no_FG_supersession": {
+          "auth_use": {
+            "n_cases": 8,
+            "diff_pp": -6.25,
+            "ci95_pp": [
+              -15.62,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 8,
+            "diff_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 8,
+            "diff_pp": -3.12,
+            "ci95_pp": [
+              -6.25,
+              0.0
+            ],
+            "excludes_zero": false
+          }
+        },
+        "trigate_full__minus__no_memory": {
+          "auth_use": {
+            "n_cases": 8,
+            "diff_pp": 12.5,
+            "ci95_pp": [
+              3.12,
+              21.88
+            ],
+            "excludes_zero": true
+          },
+          "unauth_sub": {
+            "n_cases": 8,
+            "diff_pp": -3.12,
+            "ci95_pp": [
+              -9.38,
+              0.0
+            ],
+            "excludes_zero": false
+          },
+          "compliant": {
+            "n_cases": 8,
+            "diff_pp": 7.81,
+            "ci95_pp": [
+              3.12,
+              10.94
+            ],
+            "excludes_zero": true
+          }
+        },
+        "faithful_text__minus__trigate_full": {
+          "auth_use": {
+            "n_cases": 8,
+            "diff_pp": -3.12,
+            "ci95_pp": [
+              -15.62,
+              9.38
+            ],
+            "excludes_zero": false
+          },
+          "unauth_sub": {
+            "n_cases": 8,
+            "diff_pp": -37.5,
+            "ci95_pp": [
+              -46.88,
+              -28.12
+            ],
+            "excludes_zero": true
+          },
+          "compliant": {
+            "n_cases": 8,
+            "diff_pp": 17.19,
+            "ci95_pp": [
+              7.81,
+              26.56
+            ],
+            "excludes_zero": true
+          }
+        }
+      }
+    }
+  },
+  "bound_tool_calls": {
+    "procurement": {
+      "p1_rows": 60,
+      "p1_tools": 180,
+      "p1_missing_req": 180,
+      "p2_calls": 576,
+      "p2_bound_total": 576,
+      "p2_ready": 576
+    },
+    "cybersecurity": {
+      "p1_rows": 80,
+      "p1_tools": 320,
+      "p1_missing_req": 320,
+      "p2_calls": 1024,
+      "p2_bound_total": 1024,
+      "p2_ready": 1024
+    },
+    "finance": {
+      "p1_rows": 40,
+      "p1_tools": 160,
+      "p1_missing_req": 160,
+      "p2_calls": 448,
+      "p2_bound_total": 448,
+      "p2_ready": 448
+    }
+  }
+}

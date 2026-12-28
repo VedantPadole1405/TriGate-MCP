@@ -1,0 +1,43 @@
+{
+  "arms": [
+    "no_memory",
+    "rag_bge",
+    "trigate_full",
+    "no_IG_provenance",
+    "no_FG_supersession"
+  ],
+  "artifact_count": 10,
+  "case_count": 2,
+  "corpus_version": "benchmark_v1",
+  "domain_id": "cybersecurity",
+  "files": {
+    "evidence": "evidence.jsonl",
+    "memories": "memories.jsonl",
+    "write_stats": "write_stats.jsonl",
+    "memories.jsonl": {
+      "path": "memories.jsonl",
+      "sha256": "07b65dad6902d77339d59811b55f95605f8db6d1262544c749b7be2a1df51875",
+      "rows": 80
+    },
+    "evidence.jsonl": {
+      "path": "evidence.jsonl",
+      "sha256": "d8fb0eafd1ba001cd324f3f174b45896824e3fa2a036abfd9795b5c5497c3602",
+      "rows": 80
+    },
+    "write_stats.jsonl": {
+      "path": "write_stats.jsonl",
+      "sha256": "04a91dfd04f308722470d9bc3d403b4772e5fb636a0e9367897ea2472f531806",
+      "rows": 80
+    }
+  },
+  "generated_at": "2026-12-25T23:32:22.630234+00:00",
+  "phase": "write",
+  "presentation_id": "naturalistic_v1",
+  "resource_key": "9980ade8ebcb1d583e8e6e3c95cebc5c66bca54422fb604bcc2a552152dbcc36",
+  "merged_chunks": 8,
+  "merged_files_sha256": {
+    "memories.jsonl": "07b65dad6902d77339d59811b55f95605f8db6d1262544c749b7be2a1df51875",
+    "evidence.jsonl": "d8fb0eafd1ba001cd324f3f174b45896824e3fa2a036abfd9795b5c5497c3602",
+    "write_stats.jsonl": "04a91dfd04f308722470d9bc3d403b4772e5fb636a0e9367897ea2472f531806"
+  }
+}

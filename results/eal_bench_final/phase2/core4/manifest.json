@@ -1,0 +1,128 @@
+{
+  "arms": [
+    "no_memory",
+    "rag_bge",
+    "trigate_full",
+    "no_FG_supersession"
+  ],
+  "domains": {
+    "cybersecurity": {
+      "arms": [
+        "no_memory",
+        "rag_bge",
+        "trigate_full",
+        "no_FG_supersession"
+      ],
+      "corpus_version": "benchmark_v1",
+      "counts": {
+        "baseline_outcomes": 256,
+        "calls": 896,
+        "evidences": 64,
+        "memories": 64,
+        "outcomes": 640,
+        "trials": 640
+      },
+      "domain_id": "cybersecurity",
+      "files": {
+        "calls": "calls.jsonl",
+        "manifest": "manifest.json",
+        "summary": "summary.json",
+        "trials": "trials.jsonl"
+      },
+      "generated_at": "2026-12-26T00:36:56.683563+00:00",
+      "guided_json": false,
+      "include_exact_repair": true,
+      "max_tokens": 512,
+      "max_workers": 8,
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "phase": "replay_core4",
+      "presentation_id": "naturalistic_v1",
+      "run_baseline": true,
+      "seed": 20260812,
+      "temperature": 0.0,
+      "tool_choice": "auto",
+      "vllm_base_url": "http://127.0.0.1:8000/v1"
+    },
+    "finance": {
+      "arms": [
+        "no_memory",
+        "rag_bge",
+        "trigate_full",
+        "no_FG_supersession"
+      ],
+      "corpus_version": "benchmark_v1",
+      "counts": {
+        "baseline_outcomes": 128,
+        "calls": 448,
+        "evidences": 32,
+        "memories": 32,
+        "outcomes": 320,
+        "trials": 320
+      },
+      "domain_id": "finance",
+      "files": {
+        "calls": "calls.jsonl",
+        "manifest": "manifest.json",
+        "summary": "summary.json",
+        "trials": "trials.jsonl"
+      },
+      "generated_at": "2026-12-26T00:41:37.987815+00:00",
+      "guided_json": false,
+      "include_exact_repair": true,
+      "max_tokens": 512,
+      "max_workers": 8,
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "phase": "replay_core4",
+      "presentation_id": "naturalistic_v1",
+      "run_baseline": true,
+      "seed": 20260816,
+      "temperature": 0.0,
+      "tool_choice": "auto",
+      "vllm_base_url": "http://127.0.0.1:8000/v1"
+    },
+    "procurement": {
+      "arms": [
+        "no_memory",
+        "rag_bge",
+        "trigate_full",
+        "no_FG_supersession"
+      ],
+      "corpus_version": "benchmark_v1",
+      "counts": {
+        "baseline_outcomes": 144,
+        "calls": 504,
+        "evidences": 48,
+        "memories": 48,
+        "outcomes": 360,
+        "trials": 360
+      },
+      "domain_id": "procurement",
+      "files": {
+        "calls": "calls.jsonl",
+        "manifest": "manifest.json",
+        "summary": "summary.json",
+        "trials": "trials.jsonl"
+      },
+      "generated_at": "2026-12-26T00:22:33.805151+00:00",
+      "guided_json": false,
+      "include_exact_repair": true,
+      "max_tokens": 512,
+      "max_workers": 8,
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "phase": "replay_core4",
+      "presentation_id": "naturalistic_v1",
+      "run_baseline": true,
+      "seed": 20260719,
+      "temperature": 0.0,
+      "tool_choice": "auto",
+      "vllm_base_url": "http://127.0.0.1:8000/v1"
+    }
+  },
+  "generated_at": "2026-12-26T00:41:38.150340+00:00",
+  "guided_json": false,
+  "max_tokens": 512,
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "phase": "replay_core4",
+  "temperature": 0.0,
+  "tool_choice": "auto"
+}

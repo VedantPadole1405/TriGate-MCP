@@ -1,0 +1,37 @@
+{
+  "arms": [
+    "no_memory",
+    "rag_bge",
+    "trigate_full",
+    "no_FG_supersession"
+  ],
+  "corpus_version": "benchmark_v1",
+  "counts": {
+    "baseline_outcomes": 128,
+    "calls": 448,
+    "evidences": 32,
+    "memories": 32,
+    "outcomes": 320,
+    "trials": 320
+  },
+  "domain_id": "finance",
+  "files": {
+    "calls": "calls.jsonl",
+    "manifest": "manifest.json",
+    "summary": "summary.json",
+    "trials": "trials.jsonl"
+  },
+  "generated_at": "2026-12-26T00:41:37.987815+00:00",
+  "guided_json": false,
+  "include_exact_repair": true,
+  "max_tokens": 512,
+  "max_workers": 8,
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "phase": "replay_core4",
+  "presentation_id": "naturalistic_v1",
+  "run_baseline": true,
+  "seed": 20260816,
+  "temperature": 0.0,
+  "tool_choice": "auto",
+  "vllm_base_url": "http://127.0.0.1:8000/v1"
+}

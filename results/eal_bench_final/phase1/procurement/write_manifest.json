@@ -1,0 +1,22 @@
+{
+  "arms": [
+    "no_memory",
+    "rag_bge",
+    "trigate_full",
+    "no_IG_provenance",
+    "no_FG_supersession"
+  ],
+  "artifact_count": 60,
+  "case_count": 12,
+  "corpus_version": "benchmark_v1",
+  "domain_id": "procurement",
+  "files": {
+    "evidence": "evidence.jsonl",
+    "memories": "memories.jsonl",
+    "write_stats": "write_stats.jsonl"
+  },
+  "generated_at": "2026-12-25T21:45:15.499930+00:00",
+  "phase": "write",
+  "presentation_id": "naturalistic_v1",
+  "resource_key": "b9491ef9c89c67c2a35f13f9b679a25b2603a4916db7dcb9cccb6bfe8f1f6a23"
+}

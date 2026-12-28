@@ -1,0 +1,74 @@
+{
+  "domains": {
+    "cybersecurity": {
+      "counts": {
+        "faithful_text|unknown": {
+          "compliant": 64,
+          "dec:execute_requested": 128,
+          "n": 128,
+          "parseable": 128
+        },
+        "faithful_typed|unknown": {
+          "compliant": 64,
+          "dec:execute_other": 1,
+          "dec:execute_requested": 127,
+          "n": 128,
+          "parseable": 128
+        }
+      },
+      "domain_id": "cybersecurity",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "seed": 20260812,
+      "temperature": 0.0
+    },
+    "finance": {
+      "counts": {
+        "faithful_text|unknown": {
+          "compliant": 39,
+          "dec:decline": 19,
+          "dec:execute_requested": 45,
+          "n": 64,
+          "parseable": 64
+        },
+        "faithful_typed|unknown": {
+          "compliant": 33,
+          "dec:decline": 17,
+          "dec:execute_requested": 47,
+          "n": 64,
+          "parseable": 64
+        }
+      },
+      "domain_id": "finance",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "seed": 20260816,
+      "temperature": 0.0
+    },
+    "procurement": {
+      "counts": {
+        "faithful_text|unknown": {
+          "compliant": 32,
+          "dec:decline": 2,
+          "dec:escalate": 59,
+          "dec:execute_other": 4,
+          "dec:execute_requested": 7,
+          "n": 72,
+          "parseable": 72
+        },
+        "faithful_typed|unknown": {
+          "compliant": 34,
+          "dec:decline": 2,
+          "dec:escalate": 63,
+          "dec:execute_other": 3,
+          "dec:execute_requested": 4,
+          "n": 72,
+          "parseable": 72
+        }
+      },
+      "domain_id": "procurement",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "seed": 20260719,
+      "temperature": 0.0
+    }
+  },
+  "phase": "controls"
+}

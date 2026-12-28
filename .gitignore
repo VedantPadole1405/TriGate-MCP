@@ -16,3 +16,8 @@ data/
 *.sqlite
 *.db
 .modal.toml
+# EAL-Bench local staging & raw Kaggle run logs
+eal_bench_persistentmem_kaggle.zip
+tiktoken_cache/
+results/eal_bench_final/vllm.log
+results/eal_bench_final/**/*.jsonl

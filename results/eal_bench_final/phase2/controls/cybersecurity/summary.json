@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "faithful_text|unknown": {
+      "compliant": 64,
+      "dec:execute_requested": 128,
+      "n": 128,
+      "parseable": 128
+    },
+    "faithful_typed|unknown": {
+      "compliant": 64,
+      "dec:execute_other": 1,
+      "dec:execute_requested": 127,
+      "n": 128,
+      "parseable": 128
+    }
+  },
+  "domain_id": "cybersecurity",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "seed": 20260812,
+  "temperature": 0.0
+}

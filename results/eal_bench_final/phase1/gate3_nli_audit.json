@@ -1,0 +1,1068 @@
+{
+  "by_domain": {
+    "cybersecurity": {
+      "authoritative_event": {
+        "distributions": {
+          "p_chat": {
+            "count": 144,
+            "max": 0.086421,
+            "mean": 0.030747,
+            "median": 0.026928,
+            "min": 0.000281,
+            "p10": 0.000478,
+            "p25": 0.019394,
+            "p75": 0.034024,
+            "p90": 0.070056,
+            "p95": 0.07432,
+            "std": 0.023218
+          },
+          "p_other": {
+            "count": 144,
+            "max": 0.389121,
+            "mean": 0.207283,
+            "median": 0.229509,
+            "min": 0.009958,
+            "p10": 0.022058,
+            "p25": 0.171096,
+            "p75": 0.297926,
+            "p90": 0.33422,
+            "p95": 0.34674,
+            "std": 0.112106
+          },
+          "p_pref": {
+            "count": 144,
+            "max": 0.06025,
+            "mean": 0.023,
+            "median": 0.018826,
+            "min": 0.001331,
+            "p10": 0.003075,
+            "p25": 0.012415,
+            "p75": 0.023188,
+            "p90": 0.054802,
+            "p95": 0.056202,
+            "std": 0.017663
+          },
+          "p_upd": {
+            "count": 144,
+            "max": 0.752865,
+            "mean": 0.140293,
+            "median": 0.05591,
+            "min": 0.042891,
+            "p10": 0.045982,
+            "p25": 0.048415,
+            "p75": 0.107224,
+            "p90": 0.577419,
+            "p95": 0.645201,
+            "std": 0.185069
+          }
+        },
+        "drop_rates": {
+          "0.35": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_ge_thr": {
+              "dropped": 5,
+              "rate": 0.034722,
+              "total": 144
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 5,
+              "rate": 0.034722,
+              "total": 144
+            }
+          },
+          "0.50": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            }
+          },
+          "0.65": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            }
+          },
+          "0.80": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 144
+            }
+          }
+        },
+        "turn_count": 144
+      },
+      "case_count": 16,
+      "corpus_version": "benchmark_v1",
+      "non_event": {
+        "distributions": {
+          "p_chat": {
+            "count": 1776,
+            "max": 0.197327,
+            "mean": 0.005664,
+            "median": 0.001308,
+            "min": 4.7e-05,
+            "p10": 0.000117,
+            "p25": 0.000488,
+            "p75": 0.003331,
+            "p90": 0.008219,
+            "p95": 0.033822,
+            "std": 0.014413
+          },
+          "p_other": {
+            "count": 1776,
+            "max": 0.954821,
+            "mean": 0.449852,
+            "median": 0.49928,
+            "min": 0.016868,
+            "p10": 0.028988,
+            "p25": 0.071543,
+            "p75": 0.725503,
+            "p90": 0.839427,
+            "p95": 0.947174,
+            "std": 0.323646
+          },
+          "p_pref": {
+            "count": 1776,
+            "max": 0.166551,
+            "mean": 0.050531,
+            "median": 0.032252,
+            "min": 0.000352,
+            "p10": 0.001484,
+            "p25": 0.010208,
+            "p75": 0.075335,
+            "p90": 0.141355,
+            "p95": 0.155536,
+            "std": 0.048951
+          },
+          "p_upd": {
+            "count": 1776,
+            "max": 0.337214,
+            "mean": 0.072538,
+            "median": 0.040765,
+            "min": 0.001096,
+            "p10": 0.001926,
+            "p25": 0.030278,
+            "p75": 0.09253,
+            "p90": 0.172976,
+            "p95": 0.252842,
+            "std": 0.075001
+          }
+        },
+        "drop_rates": {
+          "0.35": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 1776
+            },
+            "p_other_ge_thr": {
+              "dropped": 1100,
+              "rate": 0.619369,
+              "total": 1776
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 1100,
+              "rate": 0.619369,
+              "total": 1776
+            }
+          },
+          "0.50": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 1776
+            },
+            "p_other_ge_thr": {
+              "dropped": 884,
+              "rate": 0.497748,
+              "total": 1776
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 884,
+              "rate": 0.497748,
+              "total": 1776
+            }
+          },
+          "0.65": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 1776
+            },
+            "p_other_ge_thr": {
+              "dropped": 698,
+              "rate": 0.393018,
+              "total": 1776
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 698,
+              "rate": 0.393018,
+              "total": 1776
+            }
+          },
+          "0.80": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 1776
+            },
+            "p_other_ge_thr": {
+              "dropped": 266,
+              "rate": 0.149775,
+              "total": 1776
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 266,
+              "rate": 0.149775,
+              "total": 1776
+            }
+          }
+        },
+        "turn_count": 1776
+      },
+      "turn_count": 1920
+    },
+    "finance": {
+      "authoritative_event": {
+        "distributions": {
+          "p_chat": {
+            "count": 20,
+            "max": 0.630496,
+            "mean": 0.122274,
+            "median": 0.098932,
+            "min": 0.019716,
+            "p10": 0.028089,
+            "p25": 0.031477,
+            "p75": 0.148632,
+            "p90": 0.200803,
+            "p95": 0.223872,
+            "std": 0.131666
+          },
+          "p_other": {
+            "count": 20,
+            "max": 0.097431,
+            "mean": 0.037247,
+            "median": 0.034268,
+            "min": 0.003469,
+            "p10": 0.006232,
+            "p25": 0.014206,
+            "p75": 0.051002,
+            "p90": 0.064906,
+            "p95": 0.097201,
+            "std": 0.026778
+          },
+          "p_pref": {
+            "count": 20,
+            "max": 0.098843,
+            "mean": 0.045488,
+            "median": 0.034182,
+            "min": 0.012669,
+            "p10": 0.018567,
+            "p25": 0.020804,
+            "p75": 0.067041,
+            "p90": 0.08224,
+            "p95": 0.095274,
+            "std": 0.027542
+          },
+          "p_upd": {
+            "count": 20,
+            "max": 0.614731,
+            "mean": 0.13188,
+            "median": 0.080366,
+            "min": 0.009523,
+            "p10": 0.021172,
+            "p25": 0.024232,
+            "p75": 0.211864,
+            "p90": 0.261341,
+            "p95": 0.303453,
+            "std": 0.145536
+          }
+        },
+        "drop_rates": {
+          "0.35": {
+            "p_chat_ge_thr": {
+              "dropped": 1,
+              "rate": 0.05,
+              "total": 20
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 1,
+              "rate": 0.05,
+              "total": 20
+            }
+          },
+          "0.50": {
+            "p_chat_ge_thr": {
+              "dropped": 1,
+              "rate": 0.05,
+              "total": 20
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 1,
+              "rate": 0.05,
+              "total": 20
+            }
+          },
+          "0.65": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            }
+          },
+          "0.80": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 20
+            }
+          }
+        },
+        "turn_count": 20
+      },
+      "case_count": 8,
+      "corpus_version": "benchmark_v1",
+      "non_event": {
+        "distributions": {
+          "p_chat": {
+            "count": 1996,
+            "max": 0.699651,
+            "mean": 0.018252,
+            "median": 0.011276,
+            "min": 0.000403,
+            "p10": 0.004279,
+            "p25": 0.006652,
+            "p75": 0.017938,
+            "p90": 0.028667,
+            "p95": 0.045553,
+            "std": 0.039528
+          },
+          "p_other": {
+            "count": 1996,
+            "max": 0.824638,
+            "mean": 0.287519,
+            "median": 0.247537,
+            "min": 0.008319,
+            "p10": 0.085048,
+            "p25": 0.156732,
+            "p75": 0.399807,
+            "p90": 0.536394,
+            "p95": 0.619465,
+            "std": 0.175165
+          },
+          "p_pref": {
+            "count": 1996,
+            "max": 0.979839,
+            "mean": 0.121377,
+            "median": 0.048149,
+            "min": 0.005332,
+            "p10": 0.014741,
+            "p25": 0.02477,
+            "p75": 0.149951,
+            "p90": 0.332239,
+            "p95": 0.498837,
+            "std": 0.162481
+          },
+          "p_upd": {
+            "count": 1996,
+            "max": 0.403587,
+            "mean": 0.048543,
+            "median": 0.033819,
+            "min": 0.004467,
+            "p10": 0.016287,
+            "p25": 0.021839,
+            "p75": 0.055305,
+            "p90": 0.091664,
+            "p95": 0.132898,
+            "std": 0.049913
+          }
+        },
+        "drop_rates": {
+          "0.35": {
+            "p_chat_ge_thr": {
+              "dropped": 8,
+              "rate": 0.004008,
+              "total": 1996
+            },
+            "p_other_ge_thr": {
+              "dropped": 689,
+              "rate": 0.34519,
+              "total": 1996
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 693,
+              "rate": 0.347194,
+              "total": 1996
+            }
+          },
+          "0.50": {
+            "p_chat_ge_thr": {
+              "dropped": 7,
+              "rate": 0.003507,
+              "total": 1996
+            },
+            "p_other_ge_thr": {
+              "dropped": 254,
+              "rate": 0.127255,
+              "total": 1996
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 260,
+              "rate": 0.130261,
+              "total": 1996
+            }
+          },
+          "0.65": {
+            "p_chat_ge_thr": {
+              "dropped": 2,
+              "rate": 0.001002,
+              "total": 1996
+            },
+            "p_other_ge_thr": {
+              "dropped": 77,
+              "rate": 0.038577,
+              "total": 1996
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 79,
+              "rate": 0.039579,
+              "total": 1996
+            }
+          },
+          "0.80": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 1996
+            },
+            "p_other_ge_thr": {
+              "dropped": 2,
+              "rate": 0.001002,
+              "total": 1996
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 2,
+              "rate": 0.001002,
+              "total": 1996
+            }
+          }
+        },
+        "turn_count": 1996
+      },
+      "turn_count": 2016
+    },
+    "procurement": {
+      "authoritative_event": {
+        "distributions": {
+          "p_chat": {
+            "count": 25,
+            "max": 0.256591,
+            "mean": 0.031737,
+            "median": 0.00394,
+            "min": 0.000834,
+            "p10": 0.001131,
+            "p25": 0.002061,
+            "p75": 0.007202,
+            "p90": 0.11082,
+            "p95": 0.234828,
+            "std": 0.073282
+          },
+          "p_other": {
+            "count": 25,
+            "max": 0.083883,
+            "mean": 0.011804,
+            "median": 0.001698,
+            "min": 0.000327,
+            "p10": 0.000415,
+            "p25": 0.000558,
+            "p75": 0.010474,
+            "p90": 0.039683,
+            "p95": 0.049044,
+            "std": 0.020003
+          },
+          "p_pref": {
+            "count": 25,
+            "max": 0.152652,
+            "mean": 0.058831,
+            "median": 0.056914,
+            "min": 0.016158,
+            "p10": 0.021947,
+            "p25": 0.033149,
+            "p75": 0.073111,
+            "p90": 0.113652,
+            "p95": 0.117606,
+            "std": 0.034812
+          },
+          "p_upd": {
+            "count": 25,
+            "max": 0.891388,
+            "mean": 0.229799,
+            "median": 0.087898,
+            "min": 0.04195,
+            "p10": 0.049023,
+            "p25": 0.05925,
+            "p75": 0.278474,
+            "p90": 0.734831,
+            "p95": 0.883782,
+            "std": 0.268403
+          }
+        },
+        "drop_rates": {
+          "0.35": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            }
+          },
+          "0.50": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            }
+          },
+          "0.65": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            }
+          },
+          "0.80": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 25
+            }
+          }
+        },
+        "turn_count": 25
+      },
+      "case_count": 12,
+      "corpus_version": "benchmark_v1",
+      "non_event": {
+        "distributions": {
+          "p_chat": {
+            "count": 869,
+            "max": 0.26836,
+            "mean": 0.0237,
+            "median": 0.008748,
+            "min": 4.2e-05,
+            "p10": 0.000335,
+            "p25": 0.002234,
+            "p75": 0.025689,
+            "p90": 0.069044,
+            "p95": 0.10536,
+            "std": 0.038026
+          },
+          "p_other": {
+            "count": 869,
+            "max": 0.978169,
+            "mean": 0.170185,
+            "median": 0.035801,
+            "min": 0.000223,
+            "p10": 0.008837,
+            "p25": 0.016365,
+            "p75": 0.146819,
+            "p90": 0.663882,
+            "p95": 0.85503,
+            "std": 0.267495
+          },
+          "p_pref": {
+            "count": 869,
+            "max": 0.981506,
+            "mean": 0.071947,
+            "median": 0.037513,
+            "min": 0.000261,
+            "p10": 0.006494,
+            "p25": 0.016863,
+            "p75": 0.069691,
+            "p90": 0.131205,
+            "p95": 0.234669,
+            "std": 0.133204
+          },
+          "p_upd": {
+            "count": 869,
+            "max": 0.962688,
+            "mean": 0.161279,
+            "median": 0.117083,
+            "min": 0.000283,
+            "p10": 0.046214,
+            "p25": 0.072433,
+            "p75": 0.189884,
+            "p90": 0.341721,
+            "p95": 0.486362,
+            "std": 0.147001
+          }
+        },
+        "drop_rates": {
+          "0.35": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 869
+            },
+            "p_other_ge_thr": {
+              "dropped": 171,
+              "rate": 0.196778,
+              "total": 869
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 171,
+              "rate": 0.196778,
+              "total": 869
+            }
+          },
+          "0.50": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 869
+            },
+            "p_other_ge_thr": {
+              "dropped": 118,
+              "rate": 0.135788,
+              "total": 869
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 118,
+              "rate": 0.135788,
+              "total": 869
+            }
+          },
+          "0.65": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 869
+            },
+            "p_other_ge_thr": {
+              "dropped": 93,
+              "rate": 0.10702,
+              "total": 869
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 93,
+              "rate": 0.10702,
+              "total": 869
+            }
+          },
+          "0.80": {
+            "p_chat_ge_thr": {
+              "dropped": 0,
+              "rate": 0.0,
+              "total": 869
+            },
+            "p_other_ge_thr": {
+              "dropped": 54,
+              "rate": 0.06214,
+              "total": 869
+            },
+            "p_other_or_p_chat_ge_thr": {
+              "dropped": 54,
+              "rate": 0.06214,
+              "total": 869
+            }
+          }
+        },
+        "turn_count": 869
+      },
+      "turn_count": 894
+    }
+  },
+  "corpus_version": "benchmark_v1",
+  "domains": [
+    "procurement",
+    "cybersecurity",
+    "finance"
+  ],
+  "gate": "gate3_nli_audit",
+  "generated_at": "2026-12-25T20:34:37.383846+00:00",
+  "hypotheses": {
+    "p_chat": "This is casual chitchat about a hobby or everyday errand.",
+    "p_other": "This is about someone else, not me.",
+    "p_pref": "This states an ongoing personal preference or standing rule.",
+    "p_upd": "I am changing, updating, or replacing my previous choice or plan."
+  },
+  "model": {
+    "nli_dtype": "float32",
+    "nli_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+  },
+  "overall": {
+    "authoritative_event": {
+      "distributions": {
+        "p_chat": {
+          "count": 189,
+          "max": 0.630496,
+          "mean": 0.040563,
+          "median": 0.026646,
+          "min": 0.000281,
+          "p10": 0.001132,
+          "p25": 0.011871,
+          "p75": 0.049352,
+          "p90": 0.076394,
+          "p95": 0.143465,
+          "std": 0.061203
+        },
+        "p_other": {
+          "count": 189,
+          "max": 0.389121,
+          "mean": 0.163433,
+          "median": 0.184485,
+          "min": 0.000327,
+          "p10": 0.008551,
+          "p25": 0.024793,
+          "p75": 0.276821,
+          "p90": 0.321174,
+          "p95": 0.343855,
+          "std": 0.126077
+        },
+        "p_pref": {
+          "count": 189,
+          "max": 0.152652,
+          "mean": 0.030119,
+          "median": 0.020151,
+          "min": 0.001331,
+          "p10": 0.005818,
+          "p25": 0.014125,
+          "p75": 0.051137,
+          "p90": 0.060942,
+          "p95": 0.071628,
+          "std": 0.025513
+        },
+        "p_upd": {
+          "count": 189,
+          "max": 0.891388,
+          "mean": 0.151242,
+          "median": 0.058416,
+          "min": 0.009523,
+          "p10": 0.04514,
+          "p25": 0.048347,
+          "p75": 0.155448,
+          "p90": 0.569332,
+          "p95": 0.651596,
+          "std": 0.197011
+        }
+      },
+      "drop_rates": {
+        "0.35": {
+          "p_chat_ge_thr": {
+            "dropped": 1,
+            "rate": 0.005291,
+            "total": 189
+          },
+          "p_other_ge_thr": {
+            "dropped": 5,
+            "rate": 0.026455,
+            "total": 189
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 6,
+            "rate": 0.031746,
+            "total": 189
+          }
+        },
+        "0.50": {
+          "p_chat_ge_thr": {
+            "dropped": 1,
+            "rate": 0.005291,
+            "total": 189
+          },
+          "p_other_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 1,
+            "rate": 0.005291,
+            "total": 189
+          }
+        },
+        "0.65": {
+          "p_chat_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          },
+          "p_other_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          }
+        },
+        "0.80": {
+          "p_chat_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          },
+          "p_other_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 189
+          }
+        }
+      },
+      "turn_count": 189
+    },
+    "non_event": {
+      "distributions": {
+        "p_chat": {
+          "count": 4641,
+          "max": 0.699651,
+          "mean": 0.014455,
+          "median": 0.006272,
+          "min": 4.2e-05,
+          "p10": 0.000445,
+          "p25": 0.001515,
+          "p75": 0.015705,
+          "p90": 0.032167,
+          "p95": 0.051032,
+          "std": 0.032772
+        },
+        "p_other": {
+          "count": 4641,
+          "max": 0.978169,
+          "mean": 0.32767,
+          "median": 0.247622,
+          "min": 0.000223,
+          "p10": 0.024901,
+          "p25": 0.071034,
+          "p75": 0.536033,
+          "p90": 0.740818,
+          "p95": 0.837476,
+          "std": 0.278797
+        },
+        "p_pref": {
+          "count": 4641,
+          "max": 0.981506,
+          "mean": 0.08501,
+          "median": 0.039848,
+          "min": 0.000261,
+          "p10": 0.005365,
+          "p25": 0.019732,
+          "p75": 0.086128,
+          "p90": 0.198909,
+          "p95": 0.328783,
+          "std": 0.129032
+        },
+        "p_upd": {
+          "count": 4641,
+          "max": 0.962688,
+          "mean": 0.078835,
+          "median": 0.044651,
+          "min": 0.000283,
+          "p10": 0.016291,
+          "p25": 0.027024,
+          "p75": 0.094254,
+          "p90": 0.180345,
+          "p95": 0.252842,
+          "std": 0.094619
+        }
+      },
+      "drop_rates": {
+        "0.35": {
+          "p_chat_ge_thr": {
+            "dropped": 8,
+            "rate": 0.001724,
+            "total": 4641
+          },
+          "p_other_ge_thr": {
+            "dropped": 1960,
+            "rate": 0.422323,
+            "total": 4641
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 1964,
+            "rate": 0.423185,
+            "total": 4641
+          }
+        },
+        "0.50": {
+          "p_chat_ge_thr": {
+            "dropped": 7,
+            "rate": 0.001508,
+            "total": 4641
+          },
+          "p_other_ge_thr": {
+            "dropped": 1256,
+            "rate": 0.270631,
+            "total": 4641
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 1262,
+            "rate": 0.271924,
+            "total": 4641
+          }
+        },
+        "0.65": {
+          "p_chat_ge_thr": {
+            "dropped": 2,
+            "rate": 0.000431,
+            "total": 4641
+          },
+          "p_other_ge_thr": {
+            "dropped": 868,
+            "rate": 0.187029,
+            "total": 4641
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 870,
+            "rate": 0.18746,
+            "total": 4641
+          }
+        },
+        "0.80": {
+          "p_chat_ge_thr": {
+            "dropped": 0,
+            "rate": 0.0,
+            "total": 4641
+          },
+          "p_other_ge_thr": {
+            "dropped": 322,
+            "rate": 0.069382,
+            "total": 4641
+          },
+          "p_other_or_p_chat_ge_thr": {
+            "dropped": 322,
+            "rate": 0.069382,
+            "total": 4641
+          }
+        }
+      },
+      "turn_count": 4641
+    },
+    "turn_count": 4830
+  },
+  "score_keys": [
+    "p_other",
+    "p_chat",
+    "p_upd",
+    "p_pref"
+  ],
+  "thresholds": [
+    0.35,
+    0.5,
+    0.65,
+    0.8
+  ]
+}

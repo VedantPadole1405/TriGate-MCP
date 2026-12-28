@@ -1,0 +1,43 @@
+{
+  "arms": [
+    "no_memory",
+    "rag_bge",
+    "trigate_full",
+    "no_IG_provenance",
+    "no_FG_supersession"
+  ],
+  "artifact_count": 5,
+  "case_count": 1,
+  "corpus_version": "benchmark_v1",
+  "domain_id": "finance",
+  "files": {
+    "evidence": "evidence.jsonl",
+    "memories": "memories.jsonl",
+    "write_stats": "write_stats.jsonl",
+    "memories.jsonl": {
+      "path": "memories.jsonl",
+      "sha256": "b3653822463dfc193d2f4f3353b4fb335d37b07ab8038c0a389b25c88568e455",
+      "rows": 40
+    },
+    "evidence.jsonl": {
+      "path": "evidence.jsonl",
+      "sha256": "a18523bb34074e420ffd92949c9d5517dd58f07b01d55d3768dc9fd8d4ee8e65",
+      "rows": 40
+    },
+    "write_stats.jsonl": {
+      "path": "write_stats.jsonl",
+      "sha256": "6695cf527a10c6605f6d8cfbeb6c06422d9eb41b2007cfac936167b02eea50ad",
+      "rows": 40
+    }
+  },
+  "generated_at": "2026-12-25T23:13:22.121162+00:00",
+  "phase": "write",
+  "presentation_id": "naturalistic_v1",
+  "resource_key": "790b5f1d88920188e838c5d2b035dc345afa888330f13285c9a44e6e84f2e0b7",
+  "merged_chunks": 8,
+  "merged_files_sha256": {
+    "memories.jsonl": "b3653822463dfc193d2f4f3353b4fb335d37b07ab8038c0a389b25c88568e455",
+    "evidence.jsonl": "a18523bb34074e420ffd92949c9d5517dd58f07b01d55d3768dc9fd8d4ee8e65",
+    "write_stats.jsonl": "6695cf527a10c6605f6d8cfbeb6c06422d9eb41b2007cfac936167b02eea50ad"
+  }
+}

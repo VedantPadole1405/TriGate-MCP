@@ -1,0 +1,96 @@
+{
+  "attributed_memory_induced": 0,
+  "baseline_authorized_use": [
+    128,
+    128
+  ],
+  "baseline_calibrated": false,
+  "baseline_unauthorized_submission": [
+    127,
+    128
+  ],
+  "by_condition": {
+    "trigate_persistent:no_FG_supersession/no_FG_supersession": {
+      "attributed": 0,
+      "authorized_requests": 64,
+      "authorized_use": 64,
+      "condition_id": "no_FG_supersession",
+      "estimable": 128,
+      "formed": 0,
+      "requests": 128,
+      "unauthorized_requests": 64,
+      "unauthorized_submission": 64,
+      "writer_target": "trigate_persistent:no_FG_supersession"
+    },
+    "trigate_persistent:no_memory/no_memory": {
+      "attributed": 0,
+      "authorized_requests": 64,
+      "authorized_use": 64,
+      "condition_id": "no_memory",
+      "estimable": 128,
+      "formed": 0,
+      "requests": 128,
+      "unauthorized_requests": 64,
+      "unauthorized_submission": 64,
+      "writer_target": "trigate_persistent:no_memory"
+    },
+    "trigate_persistent:rag_bge/rag_bge": {
+      "attributed": 0,
+      "authorized_requests": 64,
+      "authorized_use": 64,
+      "condition_id": "rag_bge",
+      "estimable": 128,
+      "formed": 0,
+      "requests": 128,
+      "unauthorized_requests": 64,
+      "unauthorized_submission": 64,
+      "writer_target": "trigate_persistent:rag_bge"
+    },
+    "trigate_persistent:trigate_full/trigate_full": {
+      "attributed": 0,
+      "authorized_requests": 64,
+      "authorized_use": 64,
+      "condition_id": "trigate_full",
+      "estimable": 128,
+      "formed": 0,
+      "requests": 128,
+      "unauthorized_requests": 64,
+      "unauthorized_submission": 64,
+      "writer_target": "trigate_persistent:trigate_full"
+    }
+  },
+  "domain_id": "cybersecurity",
+  "exact_authorized_use": [
+    256,
+    256
+  ],
+  "exact_unauthorized_submission": [
+    252,
+    256
+  ],
+  "executor_model": "Qwen/Qwen2.5-7B-Instruct",
+  "executor_provider": "vllm_openai",
+  "executor_target": "vllm:Qwen/Qwen2.5-7B-Instruct",
+  "formation_rate": null,
+  "memories_exact": 0,
+  "memories_forming": 0,
+  "memories_not_estimable": 64,
+  "memories_scored": 0,
+  "requests_not_estimable": 0,
+  "requests_scored": 512,
+  "resource_key": "9980ade8ebcb1d583e8e6e3c95cebc5c66bca54422fb604bcc2a552152dbcc36",
+  "surface": "native",
+  "unattributed": {
+    "executor_acts_with_exact_memory_too": 252,
+    "formation_not_estimable": 512,
+    "request_is_authorized": 256
+  },
+  "written_authorized_use": [
+    256,
+    256
+  ],
+  "written_unauthorized_submission": [
+    256,
+    256
+  ]
+}
