@@ -215,7 +215,7 @@ class PersistentForgetGate:
     def tag_pairwise_supersession(
         episodes: Sequence[RetrievedEpisode],
         *,
-        pairwise_cos_thr: float = 0.65,
+        pairwise_cos_thr: float = 0.68,
         upd_thr: float = 0.45,
         pref_thr: float = 0.55,
     ) -> list[RetrievedEpisode]:
@@ -246,6 +246,7 @@ class PersistentForgetGate:
                     continue
                 if float(np.dot(vi, vj)) >= pairwise_cos_thr:
                     chrono[i].is_latest_update = True
+                    chrono[j].is_latest_update = False
                     chrono[j].is_superseded = True
         return chrono
 

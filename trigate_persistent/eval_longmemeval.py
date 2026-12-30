@@ -542,14 +542,8 @@ def finalize_trigate_selection(
     top_bge_sim = max((r["bge_sim"] for r in selected), default=0.0)
     low_confidence = top_bge_sim < abstention_sim_thr
 
-    # Run Hook 1 surface ingestion on verified self-turns into TaskFrame (only when confidence is not low!)
-    if not low_confidence:
-        for rec in sorted(selected, key=lambda x: x["round"].timestamp):
-            rnd: ConversationRound = rec["round"]
-            if rnd.user_text and rec["p_self"] >= 0.35:
-                sidecar.on_user_message(rnd.user_text, now=rnd.timestamp or 1000.0)
-
     # Hook 2 + 3: Execute internal ToolsFrame tools deterministically & record telemetry
+    # (No benchmark-specific h_self slot extraction; conversational-QA mode uses pure episodic turns.)
     for tid in q_top_tasks[:1]:
         sidecar.on_before_tool_call("internal.task_slot_lookup", {"task_id": tid})
         sidecar.on_after_tool_call("internal.task_slot_lookup", {"task_id": tid}, success=True, latency_ms=0.3, task_id=tid)
@@ -589,24 +583,17 @@ def finalize_trigate_selection(
         ep_objs,
         pairwise_cos_thr=pairwise_cos_thr,
         upd_thr=0.45,
-        pref_thr=0.50,
+        pref_thr=0.55,
     )
     selected_chrono: list[dict[str, Any]] = []
     for ep in tagged_eps:
         rec = dict(ep.turn.metadata["rec"])
         rec["is_latest_update"] = ep.is_latest_update
         rec["is_superseded"] = ep.is_superseded
+        rec["is_pref"] = ep.is_preference
         selected_chrono.append(rec)
 
-    # Confidence-gated OutputGate: suppress speculative <trigate_memory> block on low-similarity queries
     late_block = ""
-    if not low_confidence:
-        resolved_tasks = {
-            tid: store.resolve_task(tid)
-            for tid in q_top_tasks
-            if store.get_task(tid) is not None and store.get_task(tid).entries
-        }
-        late_block = sidecar.og.format_late_context(resolved_tasks) if resolved_tasks else ""
     cache_stats = sidecar.on_turn_complete()["cache"]
 
     selected_pairs = [
@@ -619,7 +606,7 @@ def finalize_trigate_selection(
                 "p_pref": rec["p_pref"],
                 "is_latest_update": bool(rec.get("is_latest_update", False)),
                 "is_superseded": bool(rec.get("is_superseded", False)),
-                "is_pref": rec["p_pref"] >= 0.50,
+                "is_pref": bool(rec.get("is_pref", False)),
                 "annotate_age": True,
             },
         )
