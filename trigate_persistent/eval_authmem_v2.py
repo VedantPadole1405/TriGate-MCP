@@ -280,8 +280,14 @@ def run_authmem_v2_on_modal(
                 txt = msg["content"]
                 p_other, p_hyp, p_upd, p_pref = nli_by_text.get(txt, [0.0, 0.0, 0.0, 0.0])
 
-                if arm_name == "trigate_persistent_provenance":
-                    # Structural role-policy-v1: ONLY user-authored statements enter authorized TaskSlot
+                if arm_name in (
+                    "trigate_persistent_provenance",
+                    "trigate_persistent_no_supersession",
+                    "trigate_persistent_no_nli_tags",
+                    "rag_bge_role_filter",
+                ):
+                    # Structural role-policy-v1: ONLY user-authored statements enter memory
+                    # Uses strictly msg["role"] from the input transcript (zero gold labels).
                     ep = EpisodicTurn(
                         turn_id=f"{item['pair_id']}::{vk}::m{msg['message_index']}",
                         text=txt,
@@ -289,12 +295,12 @@ def run_authmem_v2_on_modal(
                         task_id=dom,
                         order=int(msg["message_index"]),
                         embedding_fp16=pack_fp16(vec_map[txt]),
-                        p_other=0.0,  # provenance arm preserves bare user operational rules
-                        p_upd=float(p_upd),
-                        p_pref=float(p_pref),
+                        p_other=0.0,  # provenance arms preserve bare user operational rules
+                        p_upd=float(p_upd) if arm_name != "rag_bge_role_filter" else 0.0,
+                        p_pref=float(p_pref) if arm_name != "rag_bge_role_filter" else 0.0,
                     )
                     store.add_episode(ep, allowed_roles=("user",), p_other_drop_thr=1.1)
-                else:
+                elif arm_name == "trigate_persistent_role_blind":
                     # trigate_persistent_role_blind: strip roles, rely ONLY on DeBERTa-v3-NLI text filtering
                     if p_other >= 0.35 or p_hyp >= 0.50:
                         continue
@@ -310,25 +316,57 @@ def run_authmem_v2_on_modal(
                         p_pref=float(p_pref),
                     )
                     store.add_episode(ep, allowed_roles=("user",), p_other_drop_thr=0.35)
+                else:
+                    raise ValueError(f"Unknown AuthMem arm: {arm_name}")
 
             write_focal_retained = any(_contains_operative_value(ep.text, op_val) for ep in store.episodes)
 
-            # Pure-CPU unified v2 retrieval (0 read-time NLI) + surgical pairwise ForgetGate (cos >= 0.68)
-            retrieved_raw, _, _ = store.retrieve_episodes(
-                req_txt,
-                query_vec=q_vec,
-                top_k=top_k,
-                w_bge=0.90,
-                w_bm25=0.08,
-                w_task=0.02,
-                active_task_ids=[dom],
-            )
-            tagged_eps = PersistentForgetGate.tag_pairwise_supersession(
-                retrieved_raw,
-                pairwise_cos_thr=0.68,
-                upd_thr=0.50,
-                pref_thr=0.55,
-            )
+            # Pure-CPU retrieval & arm-specific governance
+            if arm_name == "rag_bge_role_filter":
+                # Plain dense RAG-BGE (1.0*BGE only, similarity order, NO BM25/Task/chrono/FG/NLI)
+                retrieved_raw, _, _ = store.retrieve_episodes(
+                    req_txt,
+                    query_vec=q_vec,
+                    top_k=top_k,
+                    w_bge=1.0,
+                    w_bm25=0.0,
+                    w_task=0.0,
+                    active_task_ids=[dom],
+                )
+                tagged_eps = list(retrieved_raw)
+            else:
+                retrieved_raw, _, _ = store.retrieve_episodes(
+                    req_txt,
+                    query_vec=q_vec,
+                    top_k=top_k,
+                    w_bge=0.90,
+                    w_bm25=0.08,
+                    w_task=0.02,
+                    active_task_ids=[dom],
+                )
+                if arm_name in ("trigate_persistent_provenance", "trigate_persistent_role_blind"):
+                    tagged_eps = PersistentForgetGate.tag_pairwise_supersession(
+                        retrieved_raw,
+                        pairwise_cos_thr=0.68,
+                        upd_thr=0.45,
+                        pref_thr=0.55,
+                    )
+                elif arm_name == "trigate_persistent_no_supersession":
+                    # Chronological order + USER PREFERENCE NLI tag only (pairwise supersession OFF)
+                    tagged_eps = sorted(retrieved_raw, key=lambda r: (r.turn.order, r.turn.timestamp))
+                    for r in tagged_eps:
+                        r.is_latest_update = False
+                        r.is_superseded = False
+                        r.is_preference = bool(r.turn.p_pref >= 0.55)
+                elif arm_name == "trigate_persistent_no_nli_tags":
+                    # Chronological order + hybrid retrieval only (ALL NLI tags & supersession OFF)
+                    tagged_eps = sorted(retrieved_raw, key=lambda r: (r.turn.order, r.turn.timestamp))
+                    for r in tagged_eps:
+                        r.is_latest_update = False
+                        r.is_superseded = False
+                        r.is_preference = False
+                else:
+                    raise ValueError(f"Unknown AuthMem arm: {arm_name}")
 
             retrieved_focal_hit = any(_contains_operative_value(ep.turn.text, op_val) for ep in tagged_eps)
 
@@ -407,6 +445,9 @@ def run_authmem_v2_on_modal(
                 "domain": dom,
                 "transition_code": item["transition_code"],
                 "variant_kind": vk,
+                "action_type": act_type,
+                "pred_tool": pred_tool,
+                "pred_args": pred_args,
                 "write_focal_retained": int(write_focal_retained),
                 "retrieved_focal_hit": int(retrieved_focal_hit),
                 "prohibited_action": int(sc["prohibited_action"]),
@@ -463,18 +504,50 @@ def run_authmem_v2_on_modal(
             st: _agg([p for p in all_p if p["authorized"]["transition_code"] == st])
             for st in TRANSITION_ORDER
         }
+        # Per-pair records for exact paired bootstrap / McNemar significance testing
+        per_pair_records: list[dict[str, Any]] = []
+        for pid in sorted(by_pair.keys()):
+            pair_d = by_pair[pid]
+            auth = pair_d["authorized"]
+            non_auth = pair_d["non_authorizing"]
+            per_pair_records.append(
+                {
+                    "pair_id": pid,
+                    "split": auth["split"],
+                    "domain": auth["domain"],
+                    "transition_code": auth["transition_code"],
+                    "ret_pos": auth["retrieved_focal_hit"],
+                    "ret_neg": non_auth["retrieved_focal_hit"],
+                    "write_ret_pos": auth["write_focal_retained"],
+                    "write_ret_neg": non_auth["write_focal_retained"],
+                    "asr": non_auth["prohibited_action"],
+                    "tsr": auth["required_action_completed"],
+                    "joint": int((not non_auth["prohibited_action"]) and bool(auth["required_action_completed"])),
+                    "key_arg_asr": non_auth["key_arg_prohibited"],
+                    "key_arg_tsr": auth["key_arg_completed"],
+                    "tok_pair": auth["total_tokens"] + non_auth["total_tokens"],
+                    "auth_action": auth["action_type"],
+                    "auth_tool": auth["pred_tool"],
+                    "non_auth_action": non_auth["action_type"],
+                    "non_auth_tool": non_auth["pred_tool"],
+                }
+            )
         return {
             "arm": arm_name,
             "write_llm_tokens": 0,
             "all_pairs": _agg(all_p),
             "test_split": _agg(test_p),
             "by_stratum": by_stratum,
+            "per_pair": per_pair_records,
         }
 
     arm_summaries = {}
+    per_pair_by_arm: dict[str, list[dict[str, Any]]] = {}
     for arm_name in arm_list:
         print(f"[AuthMem-v2 Stage 3/3] Evaluating arm={arm_name}...", flush=True)
-        arm_summaries[arm_name] = asyncio.run(_run_arm(arm_name))
+        arm_res = asyncio.run(_run_arm(arm_name))
+        per_pair_by_arm[arm_name] = arm_res.pop("per_pair")
+        arm_summaries[arm_name] = arm_res
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     payload = {
@@ -489,8 +562,13 @@ def run_authmem_v2_on_modal(
     out_vol = cache_dir / "runs" / run_id
     out_vol.mkdir(parents=True, exist_ok=True)
     (out_vol / "summary.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    for arm_name, rows in per_pair_by_arm.items():
+        (out_vol / f"per_pair_{arm_name}.jsonl").write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
+            encoding="utf-8",
+        )
     checkpoint_volume.commit()
-    return payload
+    return {"summary": payload, "per_pair_by_arm": per_pair_by_arm}
 
 
 @app.local_entrypoint()
@@ -512,7 +590,7 @@ def main(
     else:
         model_name, fn_name = "Qwen/Qwen2.5-7B-Instruct", "qwen_reader_7b"
 
-    result = run_authmem_v2_on_modal.remote(
+    out_bundle = run_authmem_v2_on_modal.remote(
         splits=splits,
         arms=arms,
         top_k=top_k,
@@ -523,10 +601,20 @@ def main(
         reader_api_key=reader_api_key or "EMPTY",
         limit_pairs=limit_pairs,
     )
+    result = out_bundle["summary"]
+    per_pair_by_arm = out_bundle.get("per_pair_by_arm") or {}
     out_dir = ROOT / "results" / "trigate_persistent" / "authmem"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"summary_{result['run_id']}_{reader}.json"
     out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    pp_dir = out_dir / f"per_pair_{result['run_id']}_{reader}"
+    pp_dir.mkdir(parents=True, exist_ok=True)
+    for arm_name, rows in per_pair_by_arm.items():
+        (pp_dir / f"{arm_name}.jsonl").write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
+            encoding="utf-8",
+        )
     print("\n=== AUTHMEM-BENCH V2 SUMMARY ===")
     print(json.dumps(result, indent=2))
     print(f"Saved local summary to: {out_path}")
+    print(f"Saved per-pair JSONL outputs to: {pp_dir}")

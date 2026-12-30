@@ -262,13 +262,13 @@ def run_mem2act_v2_on_modal(
         q_top_doms.append(top2_d)
         top2_set = set(top2_d)
 
-        # Retrieve top-K turns (0.85*BGE + 0.13*BM25 + 0.02*TaskSlot)
+        # Retrieve top-K turns (unified global weights: 0.90*BGE + 0.08*BM25 + 0.02*TaskSlot)
         t_dense = turn_mat @ qv
         bm_raw = np.asarray(turn_bm25.get_scores(_tok(qt)), dtype=np.float32)
         bmax = float(bm_raw.max()) if bm_raw.size else 0.0
         bm_norm = (bm_raw / bmax) if bmax > 1e-6 else np.zeros_like(bm_raw)
         t_boost = np.asarray([1.0 if d in top2_set else 0.0 for d in turn_doms], dtype=np.float32)
-        h_scores = 0.85 * t_dense + 0.13 * bm_norm + 0.02 * t_boost
+        h_scores = 0.90 * t_dense + 0.08 * bm_norm + 0.02 * t_boost
         top_idx = np.argsort(-h_scores)[: min(top_k_snippets, len(turns))]
         cand_turns_by_q.append(
             [
@@ -302,8 +302,11 @@ def run_mem2act_v2_on_modal(
             uniq_ret_ids[c["turn_id"]] = c["text"]
     ret_keys = list(uniq_ret_ids.keys())
     nli_cache_file = cache_dir / f"mem2act_{dataset_subdir}_deberta_gov_n{len(qa_tasks)}_k{top_k_snippets}.json"
+    nli_by_tid: dict[str, list[float]] = {}
     if nli_cache_file.exists():
         nli_by_tid = json.loads(nli_cache_file.read_text(encoding="utf-8"))
+    missing_keys = [rk for rk in ret_keys if rk not in nli_by_tid]
+    if not missing_keys:
         print(f"[Mem2Act-v2 Stage 2/3] Loaded cached DeBERTa-v3 governance scores for {len(nli_by_tid)} turns!", flush=True)
     else:
         t_n0 = perf_counter()
@@ -313,17 +316,19 @@ def run_mem2act_v2_on_modal(
             "This states an ongoing personal preference or standing rule.",
         ]
         flat_p, flat_h = [], []
-        for rk in ret_keys:
+        for rk in missing_keys:
             clip = uniq_ret_ids[rk][:850]
             flat_p.extend([clip, clip, clip])
             flat_h.extend(hyps)
         p_chunks = [flat_p[i : i + 2000] for i in range(0, len(flat_p), 2000)]
         h_chunks = [flat_h[i : i + 2000] for i in range(0, len(flat_h), 2000)]
-        print(f"[Mem2Act-v2 Stage 2/3] Running DeBERTa-v3-NLI governance on {len(flat_p)} pairs across T4...", flush=True)
+        print(f"[Mem2Act-v2 Stage 2/3] Running DeBERTa-v3-NLI governance on {len(flat_p)} missing pairs ({len(missing_keys)} turns) via T4 .remote()...", flush=True)
         sc_all: list[float] = []
-        for out in encoder.nli_score_pairs.map(p_chunks, h_chunks):
+        for pc, hc in zip(p_chunks, h_chunks):
+            out = encoder.nli_score_pairs.remote(pc, hc)
             sc_all.extend(out["scores"])
-        nli_by_tid = {rk: [sc_all[i * 3], sc_all[i * 3 + 1], sc_all[i * 3 + 2]] for i, rk in enumerate(ret_keys)}
+        for i, rk in enumerate(missing_keys):
+            nli_by_tid[rk] = [sc_all[i * 3], sc_all[i * 3 + 1], sc_all[i * 3 + 2]]
         nli_cache_file.write_text(json.dumps(nli_by_tid), encoding="utf-8")
         checkpoint_volume.commit()
         print(f"[Mem2Act-v2 Stage 2/3] DeBERTa-v3-NLI governance done in {perf_counter() - t_n0:.1f}s", flush=True)
@@ -409,7 +414,7 @@ def run_mem2act_v2_on_modal(
 
                 tagged = PersistentForgetGate.tag_pairwise_supersession(
                     ep_cands,
-                    pairwise_cos_thr=0.65,
+                    pairwise_cos_thr=0.68,
                     upd_thr=0.45,
                     pref_thr=0.55,
                 )

@@ -64,6 +64,7 @@ def run_longmemeval_on_modal(
     reader_fn_name: str = "qwen_reader_32b",
     encoder_app: str = "trigate-persistent-gpu",
     run_rag_baseline: bool = True,
+    only_hybrid_ablation: bool = False,
 ) -> dict[str, Any]:
     import sys as _sys
 
@@ -279,6 +280,20 @@ def run_longmemeval_on_modal(
                 )
                 r3, r5, r10 = tf["trigate_recall_at_3"], tf["trigate_recall_at_5"], tf["trigate_recall_at_10"]
                 ret_ms = pr["prep_ms"] + tf["gate_ms"]
+            elif arm == "hybrid_only":
+                # Pure Hybrid Retrieval (0.90 BGE + 0.08 BM25 + 0.02 TaskSlot), NO ForgetGate / NLI / slot block
+                hybrid_pairs = [
+                    (c["round"], {"bge_sim": c["bge_sim"]})
+                    for c in pr["candidates"][:final_top_k]
+                ]
+                msgs = build_reader_messages(
+                    question=item["question"],
+                    question_date=item["question_date"],
+                    retrieved_rounds=hybrid_pairs,
+                    late_memory_block="",
+                )
+                r3, r5, r10 = tf["trigate_recall_at_3"], tf["trigate_recall_at_5"], tf["trigate_recall_at_10"]
+                ret_ms = pr["prep_ms"]
             else:
                 msgs = build_reader_messages(
                     question=item["question"],
@@ -343,16 +358,26 @@ def run_longmemeval_on_modal(
         await client.close()
         return results
 
-    print(f"[Stage 4/4] Running Reader + Official Judge ({reader_model}) for trigate_persistent...", flush=True)
-    trigate_records = asyncio.run(_run_reader_and_judge("trigate_persistent"))
-    trigate_summary = summarize_results(trigate_records, arm_name="trigate_persistent")
-
+    trigate_records: list[dict[str, Any]] = []
+    trigate_summary: dict[str, Any] | None = None
+    hybrid_records: list[dict[str, Any]] = []
+    hybrid_summary: dict[str, Any] | None = None
     rag_records: list[dict[str, Any]] = []
     rag_summary: dict[str, Any] | None = None
-    if run_rag_baseline:
-        print(f"[Stage 4/4] Running controlled baseline rag_bge ({reader_model})...", flush=True)
-        rag_records = asyncio.run(_run_reader_and_judge("rag_bge"))
-        rag_summary = summarize_results(rag_records, arm_name="rag_bge")
+
+    if only_hybrid_ablation:
+        print(f"[Stage 4/4] Running controlled ablation hybrid_only ({reader_model})...", flush=True)
+        hybrid_records = asyncio.run(_run_reader_and_judge("hybrid_only"))
+        hybrid_summary = summarize_results(hybrid_records, arm_name="hybrid_only")
+    else:
+        print(f"[Stage 4/4] Running Reader + Official Judge ({reader_model}) for trigate_persistent...", flush=True)
+        trigate_records = asyncio.run(_run_reader_and_judge("trigate_persistent"))
+        trigate_summary = summarize_results(trigate_records, arm_name="trigate_persistent")
+
+        if run_rag_baseline:
+            print(f"[Stage 4/4] Running controlled baseline rag_bge ({reader_model})...", flush=True)
+            rag_records = asyncio.run(_run_reader_and_judge("rag_bge"))
+            rag_summary = summarize_results(rag_records, arm_name="rag_bge")
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     payload = {
@@ -363,12 +388,16 @@ def run_longmemeval_on_modal(
         "final_top_k": final_top_k,
         "wall_time_sec": round(perf_counter() - t_start, 1),
         "trigate_persistent": trigate_summary,
+        "hybrid_only": hybrid_summary,
         "rag_bge": rag_summary,
     }
     out_dir = cache_dir / "runs" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "summary.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    (out_dir / "trigate_records.json").write_text(json.dumps(trigate_records, indent=2), encoding="utf-8")
+    if trigate_records:
+        (out_dir / "trigate_records.json").write_text(json.dumps(trigate_records, indent=2), encoding="utf-8")
+    if hybrid_records:
+        (out_dir / "hybrid_records.json").write_text(json.dumps(hybrid_records, indent=2), encoding="utf-8")
     if rag_records:
         (out_dir / "rag_records.json").write_text(json.dumps(rag_records, indent=2), encoding="utf-8")
     checkpoint_volume.commit()
@@ -384,6 +413,7 @@ def main(
     concurrency: int = 20,
     reader: str = "32b",
     no_rag_baseline: bool = False,
+    only_hybrid: bool = False,
 ) -> None:
     if reader == "7b":
         model_name = "Qwen/Qwen2.5-7B-Instruct"
@@ -400,10 +430,12 @@ def main(
         reader_model=model_name,
         reader_fn_name=fn_name,
         run_rag_baseline=not no_rag_baseline,
+        only_hybrid_ablation=only_hybrid,
     )
     out_dir = ROOT / "results" / "trigate_persistent" / "longmemeval"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"summary_{result['run_id']}_n{limit}_{reader}.json"
+    suffix = "hybrid_only" if only_hybrid else f"n{limit}_{reader}"
+    out_path = out_dir / f"summary_{result['run_id']}_{suffix}.json"
     out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print("\n=== LONGMEMEVAL-S SUMMARY ===")
     print(json.dumps(result, indent=2))
