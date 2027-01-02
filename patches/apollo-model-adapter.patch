@@ -1,0 +1,155 @@
+diff --git a/APOLLO/bench/agents/llm.py b/APOLLO/bench/agents/llm.py
+index 158c6947..8566d1b7 100644
+--- a/APOLLO/bench/agents/llm.py
++++ b/APOLLO/bench/agents/llm.py
+@@ -1,10 +1,24 @@
+-from openai import OpenAI
++﻿from openai import OpenAI
+ 
+ api_client = OpenAI(api_key="your api key", base_url="")
+ 
+ local_client = OpenAI(api_key="EMPTY", base_url="http://localhost:8000/v1")
+ 
+ 
++def _remove_null_fields(value):
++    if isinstance(value, dict):
++        return {
++            k: _remove_null_fields(v)
++            for k, v in value.items()
++            if v is not None
++        }
++
++    if isinstance(value, list):
++        return [_remove_null_fields(v) for v in value]
++
++    return value
++
++
+ def completion_api(
+     messages,
+     model,
+@@ -12,16 +26,98 @@ def completion_api(
+     temperature,
+     max_tokens
+ ):
++    if "gemini" not in model.lower():
++        return api_client.chat.completions.create(
++            messages=messages,
++            model=model,
++            tools=tools,
++            **(
++                {
++                    "max_completion_tokens": max_tokens,
++                    "reasoning_effort": "none",
++                }
++                if model.startswith("gpt-6")
++                else {
++                    "max_tokens": max_tokens,
++                    "temperature": temperature,
++                }
++            ),
++        )
+ 
+-    completion_res = api_client.chat.completions.create(
+-        messages=messages,
+-        model=model,
+-        tools=tools,
+-        temperature=temperature,
+-        max_tokens=max_tokens,
+-    )
+-        
+-    return completion_res
++    import json
++    import time
++    import re
++    from openai import RateLimitError
++
++    clean_messages = _remove_null_fields(messages)
++
++    if clean_messages:
++        last_message = clean_messages[-1]
++
++        if (
++            last_message.get("role") == "assistant"
++            and not last_message.get("tool_calls")
++        ):
++            clean_messages.append({
++                "role": "user",
++                "content": "Continue."
++            })
++
++    for message in clean_messages:
++        if message.get("role") == "tool":
++            content = message.get("content", "")
++
++            if not isinstance(content, str):
++                message["content"] = json.dumps(
++                    content, ensure_ascii=False
++                )
++
++    kwargs = {
++        "messages": clean_messages,
++        "model": model,
++        "temperature": temperature,
++        "max_tokens": max_tokens,
++    }
++
++    if tools:
++        clean_tools = _remove_null_fields(tools)
++
++        for tool in clean_tools:
++            function = tool.get("function", {})
++
++            if not function.get("parameters"):
++                function["parameters"] = {
++                    "type": "object",
++                    "properties": {}
++                }
++
++        kwargs["tools"] = clean_tools
++
++    for attempt in range(10):
++        try:
++            time.sleep(4.5)
++            return api_client.chat.completions.create(**kwargs)
++
++        except RateLimitError as exc:
++            if attempt == 9:
++                raise
++
++            match = re.search(
++                r"retry in ([0-9.]+)s", str(exc)
++            )
++
++            wait = max(
++                60,
++                float(match.group(1)) + 5 if match else 60
++            )
++
++            print(
++                f"[Gemini] Rate limit reached. "
++                f"Retrying in {wait:.1f} seconds.",
++                flush=True
++            )
++
++            time.sleep(wait)
+ 
+ 
+ def completion_local(
+@@ -41,7 +137,7 @@ def completion_local(
+         messages=messages,
+         tools=tools,
+         temperature=temperature,
+-        max_tokens=max_tokens,
++        **({"max_completion_tokens": max_tokens} if model.startswith("gpt-6") else {"max_tokens": max_tokens}),
+         extra_body={
+             "repetition_penalty": 1.05,
+             "chat_template_kwargs": {"enable_thinking": enable_thinking}  # default to True
+@@ -61,4 +157,5 @@ def completion_func(
+     if "gpt" in model or "gemini" in model:
+         return completion_api(messages, model, tools, temperature, max_tokens)
+     else:
+-        return completion_local(messages, model, tools, temperature, max_tokens)
+\ No newline at end of file
++        return completion_local(messages, model, tools, temperature, max_tokens)
++

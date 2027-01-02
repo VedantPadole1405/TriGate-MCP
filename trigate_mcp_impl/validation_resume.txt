@@ -1,0 +1,19 @@
+test_bad_saved_route_refused (evaluation.phase2.test_resume_phase2.ResumeTests.test_bad_saved_route_refused) ... ok
+test_complete_unterminated_line_kept (evaluation.phase2.test_resume_phase2.ResumeTests.test_complete_unterminated_line_kept) ... ok
+test_corrupt_middle_line_refused (evaluation.phase2.test_resume_phase2.ResumeTests.test_corrupt_middle_line_refused) ... ok
+test_duplicate_attempt_refused (evaluation.phase2.test_resume_phase2.ResumeTests.test_duplicate_attempt_refused) ... ok
+test_failed_attempt_not_retried (evaluation.phase2.test_resume_phase2.ResumeTests.test_failed_attempt_not_retried) ... ok
+test_missing_committed_query_refused (evaluation.phase2.test_resume_phase2.ResumeTests.test_missing_committed_query_refused) ... ok
+test_missing_committed_route_refused (evaluation.phase2.test_resume_phase2.ResumeTests.test_missing_committed_route_refused) ... ok
+test_partial_last_line_recovery (evaluation.phase2.test_resume_phase2.ResumeTests.test_partial_last_line_recovery) ... ok
+test_partial_unattempted_route_can_rebuild (evaluation.phase2.test_resume_phase2.ResumeTests.test_partial_unattempted_route_can_rebuild) ... ok
+test_preserve_committed_and_archive_partial (evaluation.phase2.test_resume_phase2.ResumeTests.test_preserve_committed_and_archive_partial) ... ok
+test_reuses_route_and_skips_completed_arm (evaluation.phase2.test_resume_phase2.ResumeTests.test_reuses_route_and_skips_completed_arm) ... Reusing saved routing 1/1 1/1 qa_synthetic
+1/1 1/1 Mem2ActBench qa_synthetic Full-history
+1/1 1/1 Mem2ActBench qa_synthetic TriGate-EK
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.043s
+
+OK
