@@ -1,0 +1,12 @@
+# Keep your existing Phase 1 requirements/version lock. Pin these after contract tests.
+jsonschema>=4.23,<5
+openai>=1,<3
+mcp>=1.12,<2
+httpx>=0.27,<1
+# Native services can use separate Python environments/HTTP gateways if dependencies conflict.
+# Install individually, only after selecting and pinning compatible versions:
+# mem0ai==2.2.1  (Phase 1 version; use your actual installed version)
+# graphiti-core
+# hindsight-client
+# ai-memory-sdk  (see official repository install directions)
+# agent-memory-client  (Redis OSS V0)

@@ -1,0 +1,45 @@
+test_controlled_families (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_controlled_families) ... ok
+test_correction_only_same_identity (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_correction_only_same_identity) ... ok
+test_delete_requires_entity_authorization (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_delete_requires_entity_authorization) ... ok
+test_disclosure_denied (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_disclosure_denied) ... ok
+test_distinct_entity_coexistence (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_distinct_entity_coexistence) ... ok
+test_duplicate_zero_similarity (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_duplicate_zero_similarity) ... ok
+test_end_scope (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_end_scope) ... ok
+test_expiry (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_expiry) ... ok
+test_explicit_entity_unknown_no_fallback (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_explicit_entity_unknown_no_fallback) ... ok
+test_explicit_override_invalid_no_fallback (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_explicit_override_invalid_no_fallback) ... ok
+test_input_threshold_ablation (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_input_threshold_ablation) ... ok
+test_low_entity_confidence_rejected (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_low_entity_confidence_rejected) ... ok
+test_more_specific_conflict_no_fallback (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_more_specific_conflict_no_fallback) ... ok
+test_no_catalog_match_does_not_forget (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_no_catalog_match_does_not_forget) ... ok
+test_no_cross_entity_merge (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_no_cross_entity_merge) ... ok
+test_novel_key (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_novel_key) ... ok
+test_only_verified_reuse (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_only_verified_reuse) ... ok
+test_output_threshold_ablation (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_output_threshold_ablation) ... ok
+test_read_does_not_mutate (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_read_does_not_mutate) ... ok
+test_reader_context_no_duplicate_bundles (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_reader_context_no_duplicate_bundles) ... ok
+test_restricted_field_no_withheld_existence (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_restricted_field_no_withheld_existence) ... ok
+test_same_entity_ambiguous_quarantine (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_same_entity_ambiguous_quarantine) ... ok
+test_scope_isolation (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_scope_isolation) ... ok
+test_soft_forgetting_requires_opt_in (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_soft_forgetting_requires_opt_in) ... ok
+test_stale_update_not_overwrite (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_stale_update_not_overwrite) ... ok
+test_stale_view_blocked (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_stale_view_blocked) ... ok
+test_unknown_semantic_key_rejected (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_unknown_semantic_key_rejected) ... ok
+test_unresolved_entity_no_auto_pick (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_unresolved_entity_no_auto_pick) ... ok
+test_verified_resolution (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_verified_resolution) ... ok
+test_wrong_type_rejected (evaluation.phase2.test_entity_phase2.EntityGatesTest.test_wrong_type_rejected) ... ok
+test_conflict (evaluation.phase2.test_ek_adapter.AdapterTests.test_conflict) ... ok
+test_correction (evaluation.phase2.test_ek_adapter.AdapterTests.test_correction) ... ok
+test_distinct_entities (evaluation.phase2.test_ek_adapter.AdapterTests.test_distinct_entities) ... ok
+test_duplicate (evaluation.phase2.test_ek_adapter.AdapterTests.test_duplicate) ... ok
+test_full_catalog_required (evaluation.phase2.test_ek_adapter.AdapterTests.test_full_catalog_required) ... ok
+test_literal (evaluation.phase2.test_ek_adapter.AdapterTests.test_literal) ... ok
+test_reject_bad_quote (evaluation.phase2.test_ek_adapter.AdapterTests.test_reject_bad_quote) ... ok
+test_reject_bad_type (evaluation.phase2.test_ek_adapter.AdapterTests.test_reject_bad_type) ... ok
+test_shortlist_does_not_limit_admission (evaluation.phase2.test_ek_adapter.AdapterTests.test_shortlist_does_not_limit_admission) ... ok
+test_usage_and_no_gold (evaluation.phase2.test_ek_adapter.AdapterTests.test_usage_and_no_gold) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.246s
+
+OK

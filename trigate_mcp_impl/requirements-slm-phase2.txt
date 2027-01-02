@@ -1,0 +1,12 @@
+# Suggested compatible family ranges; not a tested live lockfile.
+# Install the appropriate CPU/CUDA build of PyTorch first if missing.
+# Use the existing environment only if these are compatible with your baseline runner.
+torch>=2.6
+transformers>=4.45,<5
+gliner>=0.2.17,<0.3
+sentence-transformers>=3.4,<6
+huggingface-hub>=0.26,<1
+sentencepiece>=0.2,<1
+protobuf>=4
+numpy>=1.26
+jsonschema>=4.18

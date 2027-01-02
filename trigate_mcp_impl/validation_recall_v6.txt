@@ -1,0 +1,51 @@
+test_contract_and_isolation (evaluation.phase2.test_slm_phase2.AdapterTests.test_contract_and_isolation) ... ok
+test_fail_closed_usage (evaluation.phase2.test_slm_phase2.AdapterTests.test_fail_closed_usage) ... ok
+test_query_llm_usage_rejected (evaluation.phase2.test_slm_phase2.AdapterTests.test_query_llm_usage_rejected) ... ok
+test_unknown_tool (evaluation.phase2.test_slm_phase2.AdapterTests.test_unknown_tool) ... ok
+test_mismatched_labels (evaluation.phase2.test_slm_phase2.ReplayTests.test_mismatched_labels) ... ok
+test_missing_event (evaluation.phase2.test_slm_phase2.ReplayTests.test_missing_event) ... ok
+test_replay (evaluation.phase2.test_slm_phase2.ReplayTests.test_replay) ... ok
+test_actual_original_gates (evaluation.phase2.test_slm_backend.BackendTests.test_actual_original_gates) ... ok
+test_anaphoric_correction (evaluation.phase2.test_slm_backend.BackendTests.test_anaphoric_correction) ... ok
+test_case_isolation (evaluation.phase2.test_slm_backend.BackendTests.test_case_isolation) ... ok
+test_cross_tool_route_preserves_memory (evaluation.phase2.test_slm_backend.BackendTests.test_cross_tool_route_preserves_memory) ... ok
+test_decimal_clause_split_and_bm25 (evaluation.phase2.test_slm_backend.BackendTests.test_decimal_clause_split_and_bm25) ... ok
+test_entity_scopes (evaluation.phase2.test_slm_backend.BackendTests.test_entity_scopes) ... ok
+test_explicit_correction_negation (evaluation.phase2.test_slm_backend.BackendTests.test_explicit_correction_negation) ... ok
+test_longest_literal_enum_and_schema (evaluation.phase2.test_slm_backend.BackendTests.test_longest_literal_enum_and_schema) ... ok
+test_negation_retracts_exact_value (evaluation.phase2.test_slm_backend.BackendTests.test_negation_retracts_exact_value) ... ok
+test_negation_then_contrast (evaluation.phase2.test_slm_backend.BackendTests.test_negation_then_contrast) ... ok
+test_note_and_snapshot (evaluation.phase2.test_slm_backend.BackendTests.test_note_and_snapshot) ... ok
+test_third_party_hypothetical (evaluation.phase2.test_slm_backend.BackendTests.test_third_party_hypothetical) ... ok
+test_unknown_tool_fails (evaluation.phase2.test_slm_backend.BackendTests.test_unknown_tool_fails) ... ok
+test_unresolved_conflict_blocks_output (evaluation.phase2.test_slm_backend.BackendTests.test_unresolved_conflict_blocks_output) ... ok
+test_verified_correction_removes_stale_snippet (evaluation.phase2.test_slm_backend.BackendTests.test_verified_correction_removes_stale_snippet) ... ok
+test_ambiguous_unanchored_rejected (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_ambiguous_unanchored_rejected) ... ok
+test_correction_accepted (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_correction_accepted) ... ok
+test_hypothetical_rejected (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_hypothetical_rejected) ... ok
+test_initial_fact_not_update_or_negation (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_initial_fact_not_update_or_negation) ... ok
+test_no_lexical_override_for_explicit_third_party (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_no_lexical_override_for_explicit_third_party) ... ok
+test_no_retraction_from_nli_alone (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_no_retraction_from_nli_alone) ... ok
+test_observed_scores_through_original_gates (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_observed_scores_through_original_gates) ... ok
+test_strong_other_score_rejected_despite_first_person (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_strong_other_score_rejected_despite_first_person) ... ok
+test_third_party_rejected (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_third_party_rejected) ... ok
+test_unknown_or_missing_score_rejected (evaluation.phase2.test_slm_attribution_v4.AttributionTests.test_unknown_or_missing_score_rejected) ... ok
+test_dynamic_embedding_never_shared (evaluation.phase2.test_slm_performance_v5.PerformanceTests.test_dynamic_embedding_never_shared) ... ok
+test_lazy_schema_and_cached_tags (evaluation.phase2.test_slm_performance_v5.PerformanceTests.test_lazy_schema_and_cached_tags) ... ok
+test_scoped_case_state_and_cached_registry (evaluation.phase2.test_slm_performance_v5.PerformanceTests.test_scoped_case_state_and_cached_registry) ... ok
+test_case_isolation (evaluation.phase2.test_slm_recall_v6.RecallTests.test_case_isolation) ... ok
+test_conflict_suppresses_raw_and_unbound (evaluation.phase2.test_slm_recall_v6.RecallTests.test_conflict_suppresses_raw_and_unbound) ... ok
+test_correction_does_not_restore_old_raw_clause (evaluation.phase2.test_slm_recall_v6.RecallTests.test_correction_does_not_restore_old_raw_clause) ... ok
+test_explicit_entity_filter (evaluation.phase2.test_slm_recall_v6.RecallTests.test_explicit_entity_filter) ... ok
+test_full_linked_clause_not_just_scalar (evaluation.phase2.test_slm_recall_v6.RecallTests.test_full_linked_clause_not_just_scalar) ... ok
+test_negation_invalidates_raw_source (evaluation.phase2.test_slm_recall_v6.RecallTests.test_negation_invalidates_raw_source) ... ok
+test_no_binding_source_only_is_not_argument (evaluation.phase2.test_slm_recall_v6.RecallTests.test_no_binding_source_only_is_not_argument) ... ok
+test_request_cue_preserves_anchored_user_task (evaluation.phase2.test_slm_recall_v6.RecallTests.test_request_cue_preserves_anchored_user_task) ... ok
+test_source_bytes_accounted (evaluation.phase2.test_slm_recall_v6.RecallTests.test_source_bytes_accounted) ... ok
+test_source_only_cross_route (evaluation.phase2.test_slm_recall_v6.RecallTests.test_source_only_cross_route) ... ok
+test_third_party_never_becomes_evidence (evaluation.phase2.test_slm_recall_v6.RecallTests.test_third_party_never_becomes_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.650s
+
+OK
