@@ -1,0 +1,65 @@
+[
+  {
+    "model": "gemini-2.5-flash",
+    "domain": "ALL",
+    "cases": 1016,
+    "official_accuracy": 0.7263779527559056,
+    "official_f1": 0.8074803149606299,
+    "action_accuracy": 0.7263779527559056,
+    "action_f1": 0.8074803149606299
+  },
+  {
+    "model": "gemini-2.5-flash",
+    "domain": "entertainment",
+    "cases": 320,
+    "official_accuracy": 0.79375,
+    "official_f1": 0.8065625000000001,
+    "action_accuracy": 0.79375,
+    "action_f1": 0.8065625000000001
+  },
+  {
+    "model": "gemini-2.5-flash",
+    "domain": "food",
+    "cases": 320,
+    "official_accuracy": 0.646875,
+    "official_f1": 0.7420833333333333,
+    "action_accuracy": 0.646875,
+    "action_f1": 0.7420833333333333
+  },
+  {
+    "model": "gemini-2.5-flash",
+    "domain": "travel",
+    "cases": 376,
+    "official_accuracy": 0.7367021276595744,
+    "official_f1": 0.863918439716312,
+    "action_accuracy": 0.7367021276595744,
+    "action_f1": 0.863918439716312
+  },
+  {
+    "model": "qwen2.5:7b",
+    "domain": "ALL",
+    "cases": 1064,
+    "official_accuracy": 0.06109022556390977,
+    "official_f1": 0.3656761705466894,
+    "action_accuracy": 0.06109022556390977,
+    "action_f1": 0.3785613834476877
+  },
+  {
+    "model": "qwen2.5:7b",
+    "domain": "commute",
+    "cases": 800,
+    "official_accuracy": 0.035,
+    "official_f1": 0.35652787825566834,
+    "action_accuracy": 0.035,
+    "action_f1": 0.3726235447473294
+  },
+  {
+    "model": "qwen2.5:7b",
+    "domain": "travel",
+    "cases": 264,
+    "official_accuracy": 0.14015151515151514,
+    "official_f1": 0.3933982683982684,
+    "action_accuracy": 0.14015151515151514,
+    "action_f1": 0.39655483405483405
+  }
+]
